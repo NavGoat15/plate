@@ -168,12 +168,15 @@ function buildPlan(a, goal) {
   // your picks only if that isn't enough, and each meal keeps at least one of them.
   let result = shopping(), trimmed = false;
   for (const picksToo of [false, true]) while (result.total > a.budget) {
+    // try every swap and weigh the whole basket: packs are bought whole, so a cheaper dish can cost more
     let best = null;
     for (const m of menu) m.options.forEach((old, at) => {
       if (old.mine && !(picksToo && m.options.filter(o => o.mine).length > 1)) return;
       for (const next of m.spare) {
-        const saving = price(old.items) - price(next.items);
-        if (saving > .5 && (!best || saving > best.saving)) best = { m, at, next, saving };
+        m.options[at] = next;
+        const total = shopping().total;
+        if (total < (best ? best.total : result.total)) best = { m, at, next, total };
+        m.options[at] = old;
       }
     });
     if (!best) break;
@@ -305,7 +308,7 @@ if (location.hash === '#selftest') try {
   const ok = RECIPES.every(r => r.items.every(([n]) => findFood(n) && PACKS[n]))
     && plan.menu.length === 4 && plan.menu.every(m => m.options.length === 3) && plan.menu[0].options[0].id === 'shakshuka'
     && !plan.list.some(i => MEAT.concat(FISH).includes(i.name)) && plan.total > 0
-    && tight.total < plan.total && tight.menu.every(m => m.options.length === 3)
+    && tight.total < plan.total && buildPlan({ ...answers, budget: 600 }, 2000).total >= tight.total && tight.menu.every(m => m.options.length === 3)
     && ['all', 'fish', 'veg'].every(diet => ['yes', 'no'].every(dairy => [1, 2].every(effort => buildPlan({ ...answers, diet, dairy, effort }, 2000).menu.every(m => m.options.length === 3))));
   if (!ok) document.title = 'SELFTEST FAIL shop';
 } catch (e) {
