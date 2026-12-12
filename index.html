@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plate</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plate">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="today">
+  <div class="sub"><b id="date"></b> <span id="streak"></span></div>
+  <div id="days"></div>
+
+  <div id="alerts"></div>
+
+  <div class="card hero">
+    <div class="grow"><span class="big" id="left"></span><div id="label"></div><div class="sub start" id="eaten"></div></div>
+    <div class="ring" id="ring"><div>🔥</div></div>
+  </div>
+  <button id="addBig" data-t>+ Add food</button>
+  <div id="macros"></div>
+
+  <div class="card">
+    <div class="row head"><h2 class="grow" data-t>Quick add</h2><button id="editQuick" data-t>Edit</button></div>
+    <div id="tiles"></div>
+  </div>
+
+  <div id="meals"></div>
+
+  <div class="card water">
+    <h2>💧 <span data-t>Water</span></h2>
+    <div id="drops"></div>
+    <div class="row"><div class="grow sub" id="water"></div>
+      <button id="wMinus" aria-label="Remove a glass">−</button>
+      <button id="wPlus" aria-label="Add a glass">+</button></div>
+  </div>
+</main>
+
+<main id="progress" hidden>
+  <header><h1 data-t>Progress</h1></header>
+  <div id="stats"></div>
+  <div class="card">
+    <h2 data-t>Weight</h2>
+    <div class="sub" id="wNow"></div>
+    <svg id="wChart" viewBox="0 0 300 110" role="img" aria-label="Weight over time"></svg>
+    <form id="weigh" class="row">
+      <input id="wIn" type="number" inputmode="decimal" min="30" max="300" step="0.1" placeholder="Today's weight (kg)" aria-label="Current weight in kg" required>
+      <button class="go" data-t>Save</button>
+    </form>
+  </div>
+  <div class="card"><h2 data-t>Last 7 days</h2><div id="week"></div><div class="sub" id="avg"></div></div>
+  <div class="card"><h2 data-t>History</h2><ul id="history"></ul></div>
+</main>
+
+<main id="goals" hidden>
+  <header><h1 data-t>Goals</h1></header>
+  <div class="card">
+    <h2 data-t>Goals</h2>
+    <label class="tile goalw"><i>🎯</i><span data-t>Goal weight (kg)</span><input id="wGoal" type="number" inputmode="decimal" min="30" max="300" step="0.1"></label>
+    <div class="tiles">
+    <label class="tile goal"><i>🔥</i><span data-t>Calories</span><input id="goal" type="number" inputmode="numeric" min="1000" max="6000"></label>
+    <label class="tile gp"><i>🥩</i><span data-t>Protein g</span><input id="gp" type="number" inputmode="numeric" min="20" max="400"></label>
+    <label class="tile gc"><i>🍞</i><span data-t>Carbs g</span><input id="gc" type="number" inputmode="numeric" min="20" max="800"></label>
+    <label class="tile gf"><i>🥑</i><span data-t>Fat g</span><input id="gf" type="number" inputmode="numeric" min="20" max="300"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-t>Calculate my goals</h2>
+    <form id="calc">
+      <label class="row"><span data-t>Sex</span> <select id="sex"><option value="m" data-t>Male</option><option value="f" data-t>Female</option></select></label>
+      <label class="row"><span data-t>Age</span> <input id="age" type="number" inputmode="numeric" min="18" max="90" required></label>
+      <label class="row"><span data-t>Height (cm)</span> <input id="height" type="number" inputmode="numeric" min="130" max="220" required></label>
+      <label class="row"><span data-t>Weight (kg)</span> <input id="cw" type="number" inputmode="decimal" min="35" max="300" step="0.1" required></label>
+      <label class="row"><span data-t>Activity</span> <select id="act"><option value="1.2" data-t>Mostly sitting</option><option value="1.375" selected data-t>Light: 1–3 workouts a week</option><option value="1.55" data-t>Medium: 3–5 a week</option><option value="1.725" data-t>High: 6–7 a week</option></select></label>
+      <label class="row"><span data-t>I want to</span> <select id="pace"><option value="-500" data-t>Lose about 0.5 kg a week</option><option value="-250" data-t>Lose about 0.25 kg a week</option><option value="0" data-t>Stay the same</option><option value="250" data-t>Gain slowly</option></select></label>
+      <button class="go wide" data-t>Set my goals</button>
+      <div class="sub" id="calcMsg" role="status"></div>
+    </form>
+  </div>
+</main>
+
+
+<main id="coach" hidden>
+  <header><h1 data-t>What can I eat now?</h1></header>
+  <div class="card coach">
+    <div class="row head"><h2 class="grow">🧑‍🍳</h2><button id="more3" data-t>Other ideas</button></div>
+    <div class="sub start" id="coachMsg"></div>
+    <ul id="ideas"></ul>
+  </div>
+
+</main>
+
+<main id="settings" hidden>
+  <header><h1 data-t>Settings</h1></header>
+  <div class="card">
+    <h2>🌐 <span data-t>Language</span></h2>
+    <div class="row"><button class="grow" data-lang="en" lang="en">English</button><button class="grow" data-lang="he" lang="he">עברית</button></div>
+  </div>
+  <div class="card">
+    <h2 data-t>Backup</h2>
+    <div class="sub" data-t>Your history lives only on this phone. Save a backup now and then.</div>
+    <div class="row">
+      <button id="export" class="grow" data-t>Save backup</button>
+      <label class="btn grow"><span data-t>Restore</span><input id="import" type="file" accept=".json,application/json" hidden></label>
+    </div>
+  </div>
+  <div class="sub" data-t>Food values: USDA FoodData Central and Open Food Facts. Dishes marked ≈ are estimates.</div>
+</main>
+
+<dialog id="add" aria-labelledby="addTitle">
+  <div class="row head"><h2 class="grow" id="addTitle"></h2><button id="close" aria-label="Close">✕</button></div>
+    <input id="find" placeholder="🔍 Add food" aria-label="Search food" autocomplete="off">
+    <button id="scanBtn" type="button" class="wide" data-t>📷 Scan barcode</button>
+  <video id="cam" playsinline muted hidden></video>
+  <div class="sub" id="scanMsg" role="status"></div>
+  <ul id="found"></ul>
+    <details id="more"><summary data-t>Barcode or my own food</summary>
+      <form id="scan" class="row">
+        <input id="code" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Barcode number" aria-label="Barcode number" required>
+        <button data-t>Look up</button>
+      </form>
+      <form id="own">
+        <input id="oName" placeholder="Name" aria-label="Food name" maxlength="60" required>
+        <div class="row">
+          <input id="oK" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calories per portion" min="0" max="5000" required>
+          <input id="oP" type="number" inputmode="decimal" placeholder="Protein" aria-label="Protein grams" min="0" max="500" step="any">
+          <input id="oC" type="number" inputmode="decimal" placeholder="Carbs" aria-label="Carb grams" min="0" max="500" step="any">
+          <input id="oF" type="number" inputmode="decimal" placeholder="Fat" aria-label="Fat grams" min="0" max="500" step="any">
+        </div>
+        <button class="go wide" data-t>Save my food</button>
+      </form>
+    </details>
+</dialog>
+
+<dialog id="sheet" aria-labelledby="sName">
+  <form method="dialog" id="pick">
+    <b id="sName"></b>
+    <div class="row">
+      <input id="amount" type="number" inputmode="decimal" min="0.1" max="5000" step="any" aria-label="Amount" required>
+      <select id="unit" aria-label="Unit"></select>
+    </div>
+    <select id="meal" aria-label="Meal" class="wide"></select>
+    <div class="sub" id="preview"></div>
+    <div class="row">
+      <button type="button" id="cancel" class="grow" data-t>Cancel</button>
+      <button type="button" id="remove" data-t>Delete</button>
+      <button class="go grow" value="ok" data-t>Save</button>
+    </div>
+  </form>
+</dialog>
+
+<nav>
+  <button data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 1-3 4-3 8h3v10"/></svg><span data-t>Eat now</span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span data-t>Settings</span></button>
+  <button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><span data-t>Today</span></button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-t>Progress</span></button>
+  <button data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 3.5v1"/></svg><span data-t>Goals</span></button>
+</nav>
+
+<script src="foods.js"></script>
+<script src="he.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
