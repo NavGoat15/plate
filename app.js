@@ -627,6 +627,16 @@ function go(day) { view = day; draw(); tab('today'); }
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => tab(b.dataset.tab);
 $('addBig').onclick = () => { openAdd(false); $('find').focus(); };
 $('close').onclick = () => $('add').close();
+// A tap on the dark area closes a popup. It has to start and end there, so a swipe that slips off doesn't.
+for (const dialog of document.querySelectorAll('dialog')) {
+  const outside = e => {
+    const r = dialog.getBoundingClientRect();
+    return e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  let startedOutside = false;
+  dialog.onpointerdown = e => { startedOutside = outside(e); };
+  dialog.onclick = e => { if (startedOutside && outside(e)) dialog.close(); };
+}
 $('scanBtn').onclick = startScan;
 $('add').onclose = stopScan; // never leave the camera on
 $('editQuick').onclick = () => { removing = !removing; draw(); };

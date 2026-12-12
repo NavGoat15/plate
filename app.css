@@ -179,3 +179,7 @@ nav button[data-tab=today] svg{width:30px;height:30px}
 .tile input{-moz-appearance:textfield;appearance:textfield;padding-inline:0}
 .tile input::-webkit-inner-spin-button{-webkit-appearance:none}
 html,body,body *{touch-action:pan-x pan-y}
+/* while a popup is open, the page behind it stays put */
+html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
+dialog{overscroll-behavior:contain}
+dialog::backdrop{touch-action:none}
