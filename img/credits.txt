@@ -27,3 +27,5 @@ pasta.jpg | HaJunkiyada | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File
 quinoa.jpg | Geoff Peters from Vancouver, BC, Canada | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Quinoa_Salad_(5045982815).jpg
 watermelon.jpg | Ralff Nestor Nacor | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Watermelon_slice,_May_2024.jpg
 yogurt.jpg | Arnold Gatilao from Oakland, CA, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Granola,_yogurt,_fruit._(16696981528).jpg
+chickpea.jpg | Cajsa Lilliehook from Portland | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg
+pbtoast.jpg | Tony Webster | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Avocado_Toast_and_Peanut_Butter_Toast_with_Strawberries_and_Bananas.jpg

@@ -36,6 +36,7 @@ const PACKS = {
   'Quinoa': ['dry 500 g', 1500, 18, 'Pantry', '500 גרם יבש'],
   'Lentils, cooked': ['dry 500 g', 1250, 10, 'Pantry', '500 גרם יבש'],
   'Chickpeas, cooked': ['can 400 g', 250, 6, 'Pantry', 'קופסה 400 גרם'],
+  'Peanut butter': ['jar 350 g', 350, 16, 'Pantry', 'צנצנת 350 גרם'],
   'Hummus': ['tub 400 g', 400, 12, 'Pantry', 'קופסה 400 גרם'],
   'Tahini (raw)': ['jar 500 g', 500, 18, 'Pantry', 'צנצנת 500 גרם'],
   'Olive oil': ['bottle 750 ml', 690, 40, 'Pantry', 'בקבוק 750 מ״ל'],
@@ -72,7 +73,9 @@ strawberries|Strawberries|תותים|S|0|Strawberries:200
 watermelon|Watermelon|אבטיח|S|0|Watermelon:300
 almonds|Almonds|שקדים|S|0|Almonds:25
 chocolate|Dark chocolate|שוקולד מריר|S|0|Dark chocolate 70%:20
-carrots|Carrots and hummus|גזר וחומוס|S|0|Carrot:150,Hummus:60`.split('\n').map(line => {
+carrots|Carrots and hummus|גזר וחומוס|S|0|Carrot:150,Hummus:60
+pbtoast|Peanut butter and banana toast|טוסט חמאת בוטנים ובננה|BS|0|Bread, whole wheat:60,Peanut butter:30,Banana:100
+chickpea|Chickpea salad with pita|סלט גרגרי חומוס עם פיתה|LD|0|Chickpeas, cooked:180,Cucumber:100,Tomato:100,Tahini (raw):20,Pita:60`.split('\n').map(line => {
   const [id, name, he, meals, effort, list] = line.split('|');
   HE[name] = he;
   // food names contain ", " so entries are split on a comma with no space after it
@@ -102,7 +105,7 @@ const ASK = [
   { key: 'effort', type: 'one', q: 'How much do you want to cook?', from: [1, 2], label: v => t(v === 1 ? 'Quick meals only' : "I'm happy to cook"), start: 1 },
   { key: 'breakfast', type: 'one', q: 'Do you eat breakfast?', from: ['yes', 'no'], label: v => t(v === 'yes' ? 'Yes' : 'No, I skip it') },
   { key: 'snacks', type: 'one', q: 'Snacks during the day?', from: ['yes', 'no'], label: v => t(v === 'yes' ? 'Yes' : 'No snacks') },
-  { key: 'variety', type: 'one', q: 'How much variety?', from: [2, 3, 4], label: v => t({ 2: 'Same things, cheaper', 3: 'Some variety', 4: 'Lots of variety' }[v]), start: 1 },
+  { key: 'variety', type: 'one', q: 'Should I suggest new meals too?', from: [2, 3], label: v => t(v === 2 ? 'Yes, surprise me' : 'Mostly my picks') },
   { key: 'first', type: 'one', q: 'What matters most this week?', from: ['taste', 'protein', 'cheap'], label: v => t({ taste: 'Food I love', protein: 'Lots of protein', cheap: 'Saving money' }[v]) },
   { key: 'drinks', type: 'many', q: 'Which drinks should we buy?', from: ['Coffee, black', 'Milk 3%', 'Orange juice', 'Cola'] },
 ];
@@ -131,17 +134,18 @@ function buildPlan(a, goal) {
     const ranked = RECIPES.filter(r => r.meals.includes(meal) && allowed(r, a)).sort((x, y) =>
       (liked[y.id] || 0) - (liked[x.id] || 0)
       || (a.first === 'protein' ? eachProtein(y) - eachProtein(x) : price(x.items) - price(y.items)));
-    // only what was picked; fill up to two options if too little was
-    const picked = ranked.filter(r => liked[r.id]);
-    const options = (a.first === 'cheap' ? [...picked].sort((x, y) => price(x.items) - price(y.items)) : picked).slice(0, a.variety);
-    for (const r of ranked) if (options.length < Math.min(2, a.variety) && !options.includes(r)) options.push(r);
-    return {
-      meal, options: options.map(r => {
-        const factor = Math.min(1.8, Math.max(.5, target / nutrition(r.items, 1).k));
-        const items = r.items.map(([name, grams]) => [name, Math.round(grams * factor / 5) * 5 || 5]);
-        return { id: r.id, name: r.name, items, ...nutrition(items, 1) };
-      }),
+    // always three options: up to `variety` of your picks, the rest are recommendations
+    const mine = ranked.filter(r => liked[r.id]);
+    if (a.first === 'cheap') mine.sort((x, y) => price(x.items) - price(y.items));
+    const options = mine.slice(0, a.variety === 2 ? 2 : 3);
+    const others = ranked.filter(r => !liked[r.id]).sort((x, y) => a.first === 'cheap' ? price(x.items) - price(y.items) : eachProtein(y) - eachProtein(x));
+    for (const r of [...others, ...mine]) if (options.length < 3 && !options.includes(r)) options.push(r);
+    const portion = r => {
+      const factor = Math.min(1.8, Math.max(.5, target / nutrition(r.items, 1).k));
+      const items = r.items.map(([name, grams]) => [name, Math.round(grams * factor / 5) * 5 || 5]);
+      return { id: r.id, name: r.name, mine: !!liked[r.id], items, ...nutrition(items, 1) };
     };
+    return { meal, options: options.map(portion), spare: ranked.filter(r => !options.includes(r)).map(portion) };
   }).filter(m => m.options.length);
 
   const shopping = () => {
@@ -160,13 +164,17 @@ function buildPlan(a, goal) {
     return { list, total: list.reduce((s, i) => s + i.cost, 0) };
   };
 
-  // over budget: drop the dearest option (keeping at least one per meal) until it fits
+  // over budget: swap recommended meals for cheaper ones, never the ones you picked, keeping three of each
   let result = shopping(), trimmed = false;
   while (result.total > a.budget) {
-    let worst = null;
-    for (const m of menu) if (m.options.length > 1) for (const o of m.options) if (!worst || price(o.items) > price(worst.o.items)) worst = { m, o };
-    if (!worst) break;
-    worst.m.options.splice(worst.m.options.indexOf(worst.o), 1);
+    let best = null;
+    for (const m of menu) m.options.forEach((old, at) => !old.mine && m.spare.filter(next => !next.mine).forEach(next => {
+      const saving = price(old.items) - price(next.items);
+      if (saving > .5 && (!best || saving > best.saving)) best = { m, at, next, saving };
+    }));
+    if (!best) break;
+    best.m.options[best.at] = best.next;
+    best.m.spare.splice(best.m.spare.indexOf(best.next), 1);
     result = shopping(); trimmed = true;
   }
   return { menu, ...result, trimmed };
@@ -234,8 +242,8 @@ function drawResult() {
   if (shop.view === 'list') {
     const over = plan.total > shop.answers.budget;
     out.push(div('total' + (over ? ' over' : ''), el('b', `₪${plan.total}`), el('span', t('about, budget ₪{0}', shop.answers.budget))));
-    if (plan.trimmed) out.push(div('sub', t('I took out some pricier meals to get closer to your budget.')));
-    if (over) out.push(div('sub', t('This is the cheapest I can make it with your answers. Try fewer days or a bigger budget.')));
+    if (plan.trimmed) out.push(div('sub', t('I swapped some pricier meals for cheaper ones to get closer to your budget.')));
+    if (over) out.push(div('sub', t('Still over budget, and I kept the meals you picked. Try fewer days or a bigger budget.')));
     for (const aisle of ['Fruit and vegetables', 'Meat and fish', 'Dairy and eggs', 'Pantry', 'Drinks']) {
       const items = plan.list.filter(i => i.aisle === aisle);
       if (!items.length) continue;
@@ -265,7 +273,7 @@ function drawResult() {
           }
           save(); celebrate();
         });
-        out.push(div('card option', photo(o.id), div('sub', t('Option {0}', n + 1)), el('h2', t(o.name)),
+        out.push(div('card option', photo(o.id), div('tag' + (o.mine ? ' mine' : ''), el('b', t('Option {0}', n + 1)), el('span', t(o.mine ? '❤️ You picked this' : '⭐ Recommended for you'))), el('h2', t(o.name)),
           div('sub', `${o.k} ${t('kcal')} · ${Math.round(o.p)} ${t('g protein')}`), ul, add));
       });
     }
@@ -291,10 +299,10 @@ if (location.hash === '#selftest') try {
   const answers = { effort: 2, diet: 'veg', dairy: 'yes', days: 7, people: 2, budget: 2000, variety: 3, breakfast: 'yes', snacks: 'yes', first: 'taste', b1: ['shakshuka'], best: ['shakshuka'], drinks: ['Cola'] };
   const plan = buildPlan(answers, 2000), tight = buildPlan({ ...answers, budget: 150 }, 2000);
   const ok = RECIPES.every(r => r.items.every(([n]) => findFood(n) && PACKS[n]))
-    && plan.menu.length === 4 && plan.menu.every(m => m.options.length >= 2) && plan.menu[0].options[0].id === 'shakshuka'
+    && plan.menu.length === 4 && plan.menu.every(m => m.options.length === 3) && plan.menu[0].options[0].id === 'shakshuka'
     && !plan.list.some(i => MEAT.concat(FISH).includes(i.name)) && plan.total > 0
-    && tight.total < plan.total && tight.menu.every(m => m.options.length >= 1)
-    && ['all', 'fish', 'veg'].every(diet => ['yes', 'no'].every(dairy => [1, 2].every(effort => buildPlan({ ...answers, diet, dairy, effort }, 2000).menu.every(m => m.options.length >= 2))));
+    && tight.total < plan.total && tight.menu.every(m => m.options.length === 3)
+    && ['all', 'fish', 'veg'].every(diet => ['yes', 'no'].every(dairy => [1, 2].every(effort => buildPlan({ ...answers, diet, dairy, effort }, 2000).menu.every(m => m.options.length === 3))));
   if (!ok) document.title = 'SELFTEST FAIL shop';
 } catch (e) {
   document.title = 'SELFTEST FAIL shop: ' + e.message;
