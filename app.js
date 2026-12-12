@@ -82,6 +82,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(data)); }
   catch { alert(t('Could not save: phone storage is full or blocked.')); }
   draw();
+  syncPush();
 }
 
 function el(tag, text = '', onclick, label) {
@@ -468,7 +469,7 @@ $('editQuick').onclick = () => { removing = !removing; draw(); };
 $('find').oninput = drawFound;
 $('meal').replaceChildren(...MEALS.map(m => Object.assign(el('option', m), { value: m })));
 for (const o of $('meal').options) o.dataset.t = o.value;
-for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => { data.lang = b.dataset.lang; $('scanMsg').textContent = $('calcMsg').textContent = ''; save(); };
+for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => { data.lang = b.dataset.lang; $('scanMsg').textContent = $('calcMsg').textContent = ''; save(); drawPush(); };
 $('amount').oninput = $('unit').onchange = preview;
 $('pick').onsubmit = commit;
 $('cancel').onclick = () => $('sheet').close();

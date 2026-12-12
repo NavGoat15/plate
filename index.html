@@ -98,6 +98,13 @@
 <main id="settings" hidden>
   <header><h1 data-t>Settings</h1></header>
   <div class="card">
+    <h2>🔔 <span data-t>Notifications</span></h2>
+    <div class="sub start" id="pushMsg" role="status"></div>
+    <button id="pushOn" class="go wide" data-t hidden>Turn on notifications</button>
+    <div class="row"><button id="pushTest" class="grow" data-t hidden>Send a test</button><button id="pushOff" class="grow" data-t hidden>Turn off</button></div>
+    <div class="sub start" data-t>Around 8:00 weight, 13:00 and 20:00 food, 21:00 calorie goal.</div>
+  </div>
+  <div class="card">
     <h2>🌐 <span data-t>Language</span></h2>
     <div class="row"><button class="grow" data-lang="en" lang="en">English</button><button class="grow" data-lang="he" lang="he">עברית</button></div>
   </div>
@@ -165,5 +172,6 @@
 <script src="foods.js"></script>
 <script src="he.js"></script>
 <script src="app.js"></script>
+<script src="push.js"></script>
 </body>
 </html>

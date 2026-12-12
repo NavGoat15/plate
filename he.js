@@ -1,5 +1,12 @@
 // Hebrew, keyed by the English text. {0} {1} are filled in by t().
 const HE = {
+'Notifications':'התראות','Turn on notifications':'הפעלת התראות','Send a test':'שליחת בדיקה','Turn off':'כיבוי',
+'Around 8:00 weight, 13:00 and 20:00 food, 21:00 calorie goal.':'בסביבות 8:00 משקל, 13:00 ו-20:00 אוכל, 21:00 יעד קלוריות.',
+'On iPhone: first add Plate to your home screen, then open it from there.':'באייפון: קודם הוסיפו את Plate למסך הבית, ואז פתחו משם.',
+'Notifications are on.':'ההתראות פעילות.','Reminders for your weight, food and calorie goal.':'תזכורות למשקל, לאוכל וליעד הקלוריות.',
+'Notifications are blocked. Allow them in your phone settings.':'ההתראות חסומות. אפשרו אותן בהגדרות הטלפון.',
+'Could not turn on notifications. Check your internet and try again.':'לא הצלחנו להפעיל התראות. בדקו את האינטרנט ונסו שוב.',
+'Sent. It should arrive in a few seconds.':'נשלח. זה אמור להגיע תוך כמה שניות.','Could not send the test.':'שליחת הבדיקה נכשלה.','Could not turn off. Check your internet and try again.':'הכיבוי נכשל. בדקו את האינטרנט ונסו שוב.',
 'Eat now':'מה לאכול','Settings':'הגדרות',
 'What can I eat now?':'מה אפשר לאכול עכשיו?','Other ideas':'רעיונות נוספים','Good for {0}. You have {1} kcal left.':'מתאים ל{0}. נשארו לכם {1} קק״ל.',
 'You are at your limit for today. Water, tea or cucumber are fine.':'הגעתם למכסה להיום. מים, תה או מלפפון זה בסדר.',"Add today's weight":'הוסיפו את המשקל של היום',
