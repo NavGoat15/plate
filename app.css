@@ -132,13 +132,49 @@ nav button[data-tab=today] svg{width:30px;height:30px}
 .choices span{font-size:40px;line-height:1.2}
 #quiz .pick{flex-direction:column;gap:0}
 
-.wheel{height:132px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:14px;width:100%;margin:6px 0;position:relative;
-  background:linear-gradient(transparent 44px,#2563eb26 44px 88px,transparent 88px),var(--card);border:1px solid var(--line);box-sizing:border-box;height:134px}
+
+/* wheels: no box, soft fade above and below, one rounded highlight */
+.wheel{height:120px;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;position:relative;
+  -webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
 .wheel::-webkit-scrollbar{display:none}
-.wheel::before,.wheel::after{content:"";display:block;height:44px}
-.wheel button{display:block;width:100%;height:44px;padding:0 6px;border:0;background:none;scroll-snap-align:center;opacity:.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:none}
-.wheel button[aria-selected=true]{opacity:1;font-weight:700;font-size:20px}
-label.row>.wheel{width:58%}
-#calc label:has(#act)>.wheel,#calc label:has(#pace)>.wheel{width:100%}
-#pick .row .wheel{flex:1;min-width:0}
-#pick #amount{flex:0 0 96px;text-align:center;font-size:22px}
+.wheel::before,.wheel::after{content:"";display:block;height:40px}
+.wheel button{display:block;width:100%;height:40px;padding:0 6px;border:0;border-radius:12px;background:none;scroll-snap-align:center;font-size:16px;opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wheel button:active{transform:none}
+.wheel button[aria-selected=true]{opacity:1;font-weight:600;font-size:18px;background:#7f7f7f24}
+
+/* add-food sheet slides up from the bottom */
+#sheet{width:100%;max-width:440px;margin:auto auto 0;border-radius:28px 28px 0 0;padding:20px 18px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;max-height:92vh}
+#sheet[open]{animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(60%)}}
+#sName{display:block;text-align:center;font-size:19px}
+.kcal{text-align:center;margin:6px 0 10px}
+.kcal b{font-size:52px;line-height:1;margin-inline-end:6px}
+.chips{display:flex;gap:8px}
+.chips>div{flex:1;border-radius:14px;padding:6px;text-align:center;display:flex;flex-direction:column}
+.chips .p{background:#e8485f1f}.chips .c{background:#e8920c1f}.chips .f{background:#8b5cf61f}
+.chips small{opacity:.65;font-size:12px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 6px;direction:ltr}
+.stepper>button{width:52px;height:52px;border-radius:50%;border:0;background:#7f7f7f22;font-size:28px;line-height:1;padding:0}
+.stepper>div{display:flex;flex-direction:column;align-items:center}
+#amount{width:110px;border:0;background:none;text-align:center;font-size:34px;font-weight:700;padding:0;-moz-appearance:textfield;appearance:textfield}
+#amount::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper small{opacity:.6;font-size:13px;min-height:18px}
+.wheels{display:flex;gap:10px;margin-bottom:12px}
+.wheels>.wheel{flex:1;min-width:0}
+#sheet .go{padding:15px;border-radius:16px;font-weight:700;font-size:18px}
+.links{margin:4px 0 0}.links button{border:0;background:none;opacity:.6}
+
+/* calculator */
+#calc>label.row{flex-direction:column;align-items:stretch;gap:0;margin:10px 0}
+#calc>label.row>span{font-size:14px;opacity:.65;text-align:center}
+.trio{display:flex;gap:8px}
+.trio label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:center;font-size:13px}
+.trio label span{opacity:.65;min-height:36px;display:flex;align-items:flex-end;justify-content:center}
+.trio input{text-align:center;font-size:20px;font-weight:600}
+#sName:focus{outline:0}
+
+.wheel.two{height:auto;display:flex;gap:4px;padding:4px;border-radius:16px;background:#7f7f7f1c;box-sizing:border-box;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.wheel.two::before,.wheel.two::after{display:none}
+.wheel.two button[aria-selected=true]{background:var(--card);box-shadow:0 2px 6px #0002}
+.tile input{-moz-appearance:textfield;appearance:textfield;padding-inline:0}
+.tile input::-webkit-inner-spin-button{-webkit-appearance:none}

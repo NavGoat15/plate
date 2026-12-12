@@ -251,15 +251,25 @@ const gramsPicked = () => {
 
 function preview() {
   const v = scale(picked, gramsPicked());
-  $('preview').textContent = t('{0} kcal · protein {1} · carbs {2} · fat {3} g', v.k, Math.round(v.p), Math.round(v.c), Math.round(v.f))
-    + (picked.est ? ' ' + t('(estimate)') : '');
+  const big = el('div'), chips = el('div');
+  big.className = 'kcal';
+  big.append(el('b', String(v.k)), el('span', t('kcal') + (picked.est ? ' ≈' : '')));
+  chips.className = 'chips';
+  for (const [key, , name] of MACROS) {
+    const chip = el('div');
+    chip.className = key;
+    chip.append(el('b', `${Math.round(v[key])} ${t('g')}`), el('small', t(name)));
+    chips.append(chip);
+  }
+  $('preview').replaceChildren(big, chips);
+  $('gramsNow').textContent = $('unit').selectedOptions[0]?.dataset.name === 'g' || picked.est ? '' : `${Math.round(gramsPicked())} ${t('grams')}`;
 }
 
 function openSheet(f, last, index = -1) {
   picked = f; editing = index;
   const units = [...f.u, ...(f.est ? [] : [['g', 1]])];
   $('unit').replaceChildren(...units.map(([name, grams]) => {
-    const o = el('option', name === 'g' ? t('grams') : f.est ? t(name) : `${t(name)} (${grams} ${t('grams')})`);
+    const o = el('option', name === 'g' ? t('grams') : t(name));
     o.value = grams; o.dataset.name = name;
     return o;
   }));
@@ -600,7 +610,21 @@ $('find').oninput = drawFound;
 $('meal').replaceChildren(...MEALS.map(m => Object.assign(el('option', m), { value: m })));
 for (const o of $('meal').options) o.dataset.t = o.value;
 $('lang').onchange = () => { data.lang = $('lang').value; $('scanMsg').textContent = $('calcMsg').textContent = ''; save(); drawPush(); };
-$('amount').oninput = $('unit').onchange = preview;
+$('amount').oninput = preview;
+$('unit').onchange = () => {
+  // switching to grams keeps a sensible number
+  const grams = $('unit').selectedOptions[0].dataset.name === 'g';
+  if (grams && +$('amount').value < 10) $('amount').value = 100;
+  if (!grams && +$('amount').value >= 30) $('amount').value = 1;
+  preview();
+};
+const nudge = by => {
+  const step = $('unit').selectedOptions[0].dataset.name === 'g' ? 10 : .5;
+  $('amount').value = Math.max(step, Math.round((+$('amount').value + by * step) * 10) / 10);
+  preview();
+};
+$('less').onclick = () => nudge(-1);
+$('more1').onclick = () => nudge(1);
 $('pick').onsubmit = commit;
 $('cancel').onclick = () => $('sheet').close();
 $('remove').onclick = () => {
