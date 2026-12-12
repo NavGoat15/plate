@@ -13,7 +13,13 @@ const MACROS = [['p', 'gp', 'Protein'], ['c', 'gc', 'Carbs'], ['f', 'gf', 'Fat']
 // A food is {n, k, p, c, f (per 100 g), u: [[unit, grams]], est?}
 const food = ([n, k, p, c, f, u]) => ({ n, k, p, c, f, u });
 const BASE = USDA.map(food);
-// Dishes USDA doesn't have: one portion, estimated.
+// Dishes USDA doesn't have: one portion, estimated. WEIGHTS = typical grams in that portion.
+const WEIGHTS = { 'Shakshuka (2 eggs)': 300, 'Shawarma in pita': 350, 'Falafel in pita': 300, 'Sabich': 300, 'Schnitzel, one piece': 120, 'Jachnun': 150, 'Bourekas': 80,
+  'Israeli salad with oil': 250, 'Challah, slice': 35, 'White cheese 5%, 100 g': 100, 'Protein yogurt, cup': 200, 'Ptitim, cooked cup': 180, 'Bamba, small bag': 25, 'Bisli, small bag': 50,
+  'Sushi roll, 8 pieces': 200, 'Pizza, one slice': 110, 'Shnitzel in pita': 350, 'Kebab skewer': 90, 'Chicken skewer': 120, 'Couscous with vegetable soup': 400, 'Chicken soup, bowl': 300,
+  'Matbucha, 2 spoons': 50, 'Eggplant salad, 2 spoons': 50, 'Coleslaw, 2 spoons': 50, 'Tahini sauce, 2 spoons': 40, 'Toasted cheese sandwich': 180, 'Tuna sandwich': 200, 'Cheese sandwich': 150,
+  'Rugelach': 30, 'Malawach': 130, 'Ziva': 150, 'Burekitas, 4 small': 60, 'Krembo': 25, 'Milky pudding': 130, 'Iced coffee': 400, 'Cappuccino': 200, 'Energy drink, can': 250,
+  'Instant noodles, cup': 300, 'Frozen pizza, half': 220, 'Corn schnitzel': 100 };
 const DISHES = `Shakshuka (2 eggs)|300|15|12|21
 Shawarma in pita|600|35|55|27
 Falafel in pita|550|17|65|25
@@ -55,7 +61,8 @@ Instant noodles, cup|320|7|45|13
 Frozen pizza, half|550|23|65|22
 Corn schnitzel|230|6|25|12`.split('\n').map(line => {
   const [n, ...v] = line.split('|'), [k, p, c, f] = v.map(Number);
-  return { n, k, p, c, f, u: [['portion', 100]], est: 1 };
+  const g = WEIGHTS[n], per = v => Math.round(v / g * 10000) / 100; // stored per 100 g like the rest
+  return { n, k: per(k), p: per(p), c: per(c), f: per(f), u: [['portion', g]], est: 1 };
 });
 
 const ymd = d => d.toLocaleDateString('en-CA');
@@ -100,7 +107,7 @@ const raw = localStorage.getItem(KEY);
 if (raw) try { data = parse(raw); }
 catch { localStorage.setItem(KEY + '.broken', raw); } // keep it, never silently lose history
 
-let view = ymd(new Date()), lastToday = view, editing = -1, picked, pinning = false, removing = false;
+let view = ymd(new Date()), lastToday = view, editing = -1, picked, pinning = false, removing = false, unitGrams = 1;
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(data)); }
@@ -262,20 +269,37 @@ function preview() {
     chips.append(chip);
   }
   $('preview').replaceChildren(big, chips);
-  $('gramsNow').textContent = $('unit').selectedOptions[0]?.dataset.name === 'g' || picked.est ? '' : `${Math.round(gramsPicked())} ${t('grams')}`;
+  // always say what the number counts
+  const chosen = $('unit').selectedOptions[0];
+  $('gramsNow').textContent = !chosen ? '' : chosen.dataset.name === 'g' ? t('grams')
+    : hasWeight(picked) ? `${chosen.textContent} = ${Math.round(gramsPicked())} ${t('grams')}` : chosen.textContent;
 }
 
+// Dishes and your own foods saved without a real weight can only be counted in portions.
+const hasWeight = f => !f.est || f.n in WEIGHTS;
+
 function openSheet(f, last, index = -1) {
+  if (f.n in WEIGHTS && f.est && index < 0) {
+    const fresh = DISHES.find(d => d.n === f.n);
+    f = fresh; // saved copies from before weights existed said 1 portion = 100 g
+  }
   picked = f; editing = index;
-  const units = [...f.u, ...(f.est ? [] : [['g', 1]])];
+  const units = [...(hasWeight(f) ? [['g', 1]] : []), ...f.u];
   $('unit').replaceChildren(...units.map(([name, grams]) => {
     const o = el('option', name === 'g' ? t('grams') : t(name));
     o.value = grams; o.dataset.name = name;
     return o;
   }));
-  const at = last ? units.findIndex(u => u[0] === last.unit) : 0;
-  $('unit').selectedIndex = Math.max(0, at);
-  $('amount').value = last && at >= 0 ? last.amount : units[0][0] === 'g' ? 100 : 1;
+  // a logged entry keeps its unit; anything new starts in grams, filled with the last amount or one usual portion
+  let unit = units[0][0], amount = 1;
+  if (index >= 0 && units.some(u => u[0] === last.unit)) ({ unit, amount } = last);
+  else if (unit === 'g') {
+    const size = last && f.u.find(u => u[0] === last.unit)?.[1];
+    amount = Math.round(last?.unit === 'g' ? last.amount : size ? last.amount * size : f.u[0]?.[1] || 100);
+  } else if (last?.unit === unit) amount = last.amount;
+  $('unit').selectedIndex = units.findIndex(u => u[0] === unit);
+  $('amount').value = amount;
+  unitGrams = Number($('unit').value);
   $('meal').value = index >= 0 ? last.meal : mealNow();
   $('sName').textContent = t(f.n);
   $('remove').hidden = index < 0;
@@ -612,10 +636,10 @@ for (const o of $('meal').options) o.dataset.t = o.value;
 $('lang').onchange = () => { data.lang = $('lang').value; $('scanMsg').textContent = $('calcMsg').textContent = ''; save(); drawPush(); };
 $('amount').oninput = preview;
 $('unit').onchange = () => {
-  // switching to grams keeps a sensible number
+  // to grams: keep the same weight. to a unit: start at one
   const grams = $('unit').selectedOptions[0].dataset.name === 'g';
-  if (grams && +$('amount').value < 10) $('amount').value = 100;
-  if (!grams && +$('amount').value >= 30) $('amount').value = 1;
+  $('amount').value = grams ? Math.round((+$('amount').value || 1) * unitGrams) : 1;
+  unitGrams = Number($('unit').value);
   preview();
 };
 const nudge = by => {
@@ -749,6 +773,7 @@ if (location.hash === '#selftest') {
     && recommend(['L', 2, '', 2, 'f'], 2000).list[0].k >= recommend(['L', 2, '', 2, 'l'], 2000).list[0].k
     && recommend(['S', 2, '', 0, 'l'], 40).list.every(i => i.k <= 40) && recommend(['S', 0, 'v', 0, 'p'], 0).list.length === 0
     && ['B', 'L', 'D', 'S'].every(m => [0, 1, 2].every(hunger => recommend([m, hunger, '', 2, 'p'], 2000).list.length >= 3))
+    && DISHES.every(d => WEIGHTS[d.n]) && scale(findFood('Shawarma in pita'), 350).k === 600
     && week('2026-03-02')[0] === '2026-02-24';
   document.title = ok ? 'SELFTEST OK' : `SELFTEST FAIL ${egg.n} ${man.goal}`;
 }

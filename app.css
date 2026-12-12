@@ -178,3 +178,4 @@ nav button[data-tab=today] svg{width:30px;height:30px}
 .wheel.two button[aria-selected=true]{background:var(--card);box-shadow:0 2px 6px #0002}
 .tile input{-moz-appearance:textfield;appearance:textfield;padding-inline:0}
 .tile input::-webkit-inner-spin-button{-webkit-appearance:none}
+html,body,body *{touch-action:pan-x pan-y}
