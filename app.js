@@ -29,7 +29,31 @@ Ptitim, cooked cup|220|6|40|4
 Bamba, small bag|135|4|11|8
 Bisli, small bag|230|4|27|11
 Sushi roll, 8 pieces|300|10|55|4
-Pizza, one slice|285|12|36|10`.split('\n').map(line => {
+Pizza, one slice|285|12|36|10
+Shnitzel in pita|650|33|65|27
+Kebab skewer|220|15|3|17
+Chicken skewer|200|22|2|11
+Couscous with vegetable soup|380|10|65|9
+Chicken soup, bowl|120|9|8|5
+Matbucha, 2 spoons|60|1|4|4
+Eggplant salad, 2 spoons|110|1|4|10
+Coleslaw, 2 spoons|80|1|5|6
+Tahini sauce, 2 spoons|90|3|3|8
+Toasted cheese sandwich|400|17|40|19
+Tuna sandwich|380|22|40|14
+Cheese sandwich|320|13|36|13
+Rugelach|120|2|13|7
+Malawach|450|8|48|25
+Ziva|420|13|36|25
+Burekitas, 4 small|280|6|24|18
+Krembo|120|1|18|5
+Milky pudding|190|5|24|8
+Iced coffee|240|5|40|7
+Cappuccino|80|5|7|4
+Energy drink, can|110|0|27|0
+Instant noodles, cup|320|7|45|13
+Frozen pizza, half|550|23|65|22
+Corn schnitzel|230|6|25|12`.split('\n').map(line => {
   const [n, ...v] = line.split('|'), [k, p, c, f] = v.map(Number);
   return { n, k, p, c, f, u: [['portion', 100]], est: 1 };
 });
@@ -186,13 +210,17 @@ function drawDays() {
 }
 
 // ---- search ----
+// Lower case, without geresh and quote marks, so צ'יפס, צ׳יפס and ציפס all match.
+const plain = s => s.toLowerCase().replace(/['"`\u05f3\u05f4\u2019]/g, '');
 function search(q) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = f => { const n = (f.n + ' ' + (HE[f.n] || '')).toLowerCase(); return words.every(w => n.includes(w) || n.includes(w.replace(/s$/, ''))); };
+  const words = plain(q).split(/\s+/).filter(Boolean);
+  const hit = f => { const n = plain(`${f.n} ${HE[f.n] || ''} ${HE_WORDS[f.n] || ''}`); return words.every(w => n.includes(w) || n.includes(w.replace(/s$/, ''))); };
   const first = [...data.foods, ...BASE.slice(0, COMMON), ...DISHES].filter(hit);
   const rest = BASE.slice(COMMON).filter(hit).sort((a, b) =>
     b.n.toLowerCase().startsWith(words[0]) - a.n.toLowerCase().startsWith(words[0]) || a.n.length - b.n.length);
-  return [...first, ...rest].slice(0, 12);
+  const typed = words.join(' ');
+  const rank = f => { const names = [f.n, HE[f.n] || ''].map(plain); return names.includes(typed) ? 0 : names.some(n => n.startsWith(typed)) ? 1 : 2; };
+  return [...first.sort((a, b) => rank(a) - rank(b)), ...rest].slice(0, 20);
 }
 
 // Empty search: what you logged most recently.
@@ -585,7 +613,8 @@ if (location.hash === '#selftest') {
     && search('chicken breast')[0].n.startsWith('Chicken breast')
     && man.goal === 1980 && man.gp * 4 + man.gc * 4 + man.gf * 9 - man.goal < 5
     && back.days['2026-01-02'][0].k === 5 && back.days['2026-01-02'][0].meal === 'Snacks' && !back.days.bad && rejected
-    && search('ביצה')[0].n === 'Egg'
+    && search('ביצה')[0].n === 'Egg' && search('מקושקשת')[0].n === 'Scrambled eggs' && search("צ'יפס").some(f => f.n === 'French fries')
+    && [...BASE.slice(0, COMMON), ...DISHES].every(f => HE[f.n] && f.u.every(([u]) => HE[u]))
     && parse(JSON.stringify({ days: {}, foods: [], quick: [{ n: 'Egg', k: 143 }] })).quick[0].n === 'Egg'
     && Object.keys(ICONS_FOOD).every(n => [...BASE.slice(0, COMMON), ...DISHES].some(f => f.n === n))
     && mealNow(8) === 'Breakfast' && mealNow(2) === 'Snacks'
