@@ -1,5 +1,6 @@
 // Hebrew, keyed by the English text. {0} {1} are filled in by t().
 const HE = {
+'Still over budget, even with cheaper meals. Try fewer days or a bigger budget.':'עדיין מעל התקציב, גם עם ארוחות זולות יותר. נסו פחות ימים או תקציב גדול יותר.',
 'Still over budget, and I kept the meals you picked. Try fewer days or a bigger budget.':'עדיין מעל התקציב, והשארתי את מה שבחרתם. נסו פחות ימים או תקציב גדול יותר.',
 "Should I suggest new meals too?":"להציע גם מנות חדשות?",
 "Yes, surprise me":"כן, תפתיעו אותי",

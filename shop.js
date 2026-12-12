@@ -97,7 +97,7 @@ const ASK = [
   { key: 's1', type: 'pics', q: 'Pick your fruit', from: ['banana', 'apple', 'strawberries', 'watermelon'] },
   { key: 's2', type: 'pics', q: 'Pick your snacks', from: ['yogurt', 'almonds', 'chocolate', 'carrots'] },
   { key: 'best', type: 'pics', q: 'Which looks the very best?', from: ['shakshuka', 'schnitzel', 'salmon', 'burger'] },
-  { key: 'budget', type: 'one', q: 'How much for food this week?', from: [150, 200, 250, 300, 350, 400, 500, 600, 800, 1000], label: v => `₪${v}`, start: 4 },
+  { key: 'budget', type: 'one', q: 'How much for food this week?', from: [150, 200, 250, 300, 350, 400, 500, 600, 800, 1000], label: v => `₪${v}`, start: 8 },
   { key: 'people', type: 'one', q: 'How many people?', from: [1, 2], label: v => v === 1 ? t('Just me') : t('Two of us'), start: 1 },
   { key: 'days', type: 'one', q: 'How many days will you eat at home?', from: [3, 4, 5, 6, 7], label: v => `${v} ${t('days')}`, start: 4 },
   { key: 'diet', type: 'one', q: 'What do you eat?', from: ['all', 'fish', 'veg'], label: v => t({ all: 'Everything', fish: 'No meat, fish is fine', veg: 'Vegetarian' }[v]) },
@@ -164,14 +164,18 @@ function buildPlan(a, goal) {
     return { list, total: list.reduce((s, i) => s + i.cost, 0) };
   };
 
-  // over budget: swap recommended meals for cheaper ones, never the ones you picked, keeping three of each
+  // Over budget: swap dear meals for cheaper ones, keeping three of each. Recommendations go first;
+  // your picks only if that isn't enough, and each meal keeps at least one of them.
   let result = shopping(), trimmed = false;
-  while (result.total > a.budget) {
+  for (const picksToo of [false, true]) while (result.total > a.budget) {
     let best = null;
-    for (const m of menu) m.options.forEach((old, at) => !old.mine && m.spare.filter(next => !next.mine).forEach(next => {
-      const saving = price(old.items) - price(next.items);
-      if (saving > .5 && (!best || saving > best.saving)) best = { m, at, next, saving };
-    }));
+    for (const m of menu) m.options.forEach((old, at) => {
+      if (old.mine && !(picksToo && m.options.filter(o => o.mine).length > 1)) return;
+      for (const next of m.spare) {
+        const saving = price(old.items) - price(next.items);
+        if (saving > .5 && (!best || saving > best.saving)) best = { m, at, next, saving };
+      }
+    });
     if (!best) break;
     best.m.options[best.at] = best.next;
     best.m.spare.splice(best.m.spare.indexOf(best.next), 1);
@@ -243,7 +247,7 @@ function drawResult() {
     const over = plan.total > shop.answers.budget;
     out.push(div('total' + (over ? ' over' : ''), el('b', `₪${plan.total}`), el('span', t('about, budget ₪{0}', shop.answers.budget))));
     if (plan.trimmed) out.push(div('sub', t('I swapped some pricier meals for cheaper ones to get closer to your budget.')));
-    if (over) out.push(div('sub', t('Still over budget, and I kept the meals you picked. Try fewer days or a bigger budget.')));
+    if (over) out.push(div('sub', t('Still over budget, even with cheaper meals. Try fewer days or a bigger budget.')));
     for (const aisle of ['Fruit and vegetables', 'Meat and fish', 'Dairy and eggs', 'Pantry', 'Drinks']) {
       const items = plan.list.filter(i => i.aisle === aisle);
       if (!items.length) continue;
