@@ -122,3 +122,12 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 nav{left:8px;right:8px;gap:2px}
 nav button{flex:1;min-width:0;font-size:11px}
 nav button[data-tab=today] svg{width:30px;height:30px}
+
+#quiz h2{text-align:center;font-size:22px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 6px;border:2px solid transparent;border-radius:18px;background:#3b82f622}
+.choices button:nth-child(4n+2){background:#e8920c26}.choices button:nth-child(4n+3){background:#e8485f22}.choices button:nth-child(4n+4){background:#10a86026}
+.choices button:last-child:nth-child(odd){grid-column:1/-1}
+.choices button.now{border-color:var(--a)}
+.choices span{font-size:40px;line-height:1.2}
+#quiz .pick{flex-direction:column;gap:0}

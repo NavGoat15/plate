@@ -1,5 +1,11 @@
 // Hebrew, keyed by the English text. {0} {1} are filled in by t().
 const HE = {
+'Which meal is it?':'איזו ארוחה?','How hungry are you?':'כמה אתם רעבים?','A little':'קצת','Hungry':'רעבים','Very hungry':'רעבים מאוד',
+'What are you craving?':'על מה בא לכם?','Something sweet':'משהו מתוק','Something savory':'משהו מלוח','Something fresh':'משהו טרי','Anything':'לא משנה',
+'How much effort?':'כמה להתאמץ?','No cooking':'בלי לבשל','A few minutes':'כמה דקות',"I'll cook":'אבשל',
+'What matters most?':'מה הכי חשוב?','Lots of protein':'הרבה חלבון','Keep it light':'משהו קליל','Fill me up':'שישביע',
+'Question {0} of {1}':'שאלה {0} מתוך {1}','Good for you right now':'מתאים לכם עכשיו','You have {1} kcal left.':'נשארו לכם {1} קק״ל.',
+'No exact match, so here are the closest.':'אין התאמה מדויקת, אז הנה הקרובים ביותר.','Back':'חזרה','Start over':'מהתחלה','g protein':'גרם חלבון',
 'egg':'ביצה','tortilla':'טורטייה','croissant':'קרואסון','cracker':'קרקר','cake':'פריכית','pancake':'פנקייק','peach':'אפרסק','nectarine':'נקטרינה','plum':'שזיף','apricot':'משמש','pear':'אגס','kiwi':'קיווי','clementine':'קלמנטינה','fig':'תאנה','persimmon':'אפרסמון','ear':'קלח','olive':'זית','pickle':'מלפפון','medium portion':'מנה בינונית','wing':'כנף','drumstick':'שוק','steak':'סטייק','hot dog':'נקניקייה','can':'קופסה','shrimp':'שרימפס','small bag':'שקית קטנה','donut':'סופגנייה','waffle':'וופל','marshmallow':'מרשמלו','can (330 ml)':'פחית (330 מ״ל)','shot':'שוט',
 'Shnitzel in pita':'שניצל בפיתה','Kebab skewer':'שיפוד קבב','Chicken skewer':'שיפוד פרגית','Couscous with vegetable soup':'קוסקוס עם מרק ירקות','Chicken soup, bowl':'מרק עוף','Matbucha, 2 spoons':'מטבוחה','Eggplant salad, 2 spoons':'סלט חצילים','Coleslaw, 2 spoons':'סלט כרוב','Tahini sauce, 2 spoons':'טחינה מוכנה','Toasted cheese sandwich':'טוסט גבינה','Tuna sandwich':'כריך טונה','Cheese sandwich':'כריך גבינה','Rugelach':'רוגלך','Malawach':'מלוואח','Ziva':'זיווה','Burekitas, 4 small':'בורקסיות','Krembo':'קרמבו','Milky pudding':'מילקי','Iced coffee':'אייס קפה','Cappuccino':'קפוצ׳ינו','Energy drink, can':'משקה אנרגיה','Instant noodles, cup':'מנה חמה','Frozen pizza, half':'חצי פיצה קפואה','Corn schnitzel':'שניצל תירס',
 'Notifications':'התראות','Turn on notifications':'הפעלת התראות','Send a test':'שליחת בדיקה','Turn off':'כיבוי',

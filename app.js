@@ -290,33 +290,130 @@ function commit() {
 // ---- coach and reminders ----
 const mealNow = (hour = new Date().getHours()) => MEALS[hour >= 4 && hour < 11 ? 0 : hour >= 11 && hour < 16 ? 1 : hour >= 16 && hour < 22 ? 2 : 3];
 
-// name, amount of the food's first unit
-const IDEAS = {
-  Breakfast: [['Omelette', 2], ['Greek yogurt 0%', 1], ['Oats, dry', .5], ['Cottage cheese 2%', 1], ['Bread, whole wheat', 2], ['Banana', 1], ['Shakshuka (2 eggs)', 1], ['Egg, hard boiled', 2]],
-  Lunch: [['Chicken breast, cooked', 1], ['Rice, cooked', 1], ['Tuna in water', 1], ['Israeli salad with oil', 1], ['Salmon, cooked', 1], ['Pasta, cooked', 1], ['Shawarma in pita', 1], ['Lentils, cooked', 1]],
-  Dinner: [['Omelette', 2], ['Chicken breast, cooked', 1], ['Israeli salad with oil', 1], ['Cottage cheese 2%', 1], ['Shakshuka (2 eggs)', 1], ['Salmon, cooked', 1], ['Sweet potato, baked', 1], ['Tuna in water', 1]],
-  Snacks: [['Apple', 1], ['Cucumber', 1], ['Greek yogurt 0%', 1], ['Strawberries', 1], ['Banana', 1], ['Almonds', 20], ['Dark chocolate 70%', 2], ['Protein yogurt, cup', 1]],
-};
+// Eat now quiz: [question, [[answer, icon, label]]]
+const QUESTIONS = [
+  ['Which meal is it?', [['B', '🌅', 'Breakfast'], ['L', '☀️', 'Lunch'], ['D', '🌙', 'Dinner'], ['S', '🍿', 'Snacks']]],
+  ['How hungry are you?', [[0, '🙂', 'A little'], [1, '😋', 'Hungry'], [2, '🤤', 'Very hungry']]],
+  ['What are you craving?', [['w', '🍫', 'Something sweet'], ['v', '🧂', 'Something savory'], ['r', '🥗', 'Something fresh'], ['', '🤷', 'Anything']]],
+  ['How much effort?', [[0, '🛋️', 'No cooking'], [1, '⏱️', 'A few minutes'], [2, '🍳', "I'll cook"]]],
+  ['What matters most?', [['p', '💪', 'Lots of protein'], ['l', '🪶', 'Keep it light'], ['f', '🍽️', 'Fill me up']]],
+];
+
+// food name | amount of its first unit | meals | taste (w sweet, v savory, r fresh) | effort 0-2
+const IDEAS = `Greek yogurt 0%|1|BS|wr|0
+Protein yogurt, cup|1|BS|w|0
+Cottage cheese 2%|1|BDS|vr|0
+Yogurt, plain|1|BS|wr|0
+Banana|1|BS|w|0
+Apple|1|BS|wr|0
+Strawberries|1|BS|wr|0
+Watermelon|2|S|wr|0
+Grapes|1|S|wr|0
+Clementine|2|BS|wr|0
+Cucumber|2|S|r|0
+Carrot|2|S|r|0
+Date (Medjool)|2|S|w|0
+Almonds|20|S|v|0
+Walnuts|1|S|v|0
+Dark chocolate 70%|2|S|w|0
+Vanilla ice cream|1|S|w|0
+Krembo|1|S|w|0
+Milky pudding|1|S|w|0
+Rice cake|3|BS|v|0
+Bamba, small bag|1|S|v|0
+Popcorn|3|S|v|0
+Hummus|3|BDS|v|0
+Tuna in water|1|LDS|v|0
+Granola|0.5|BS|w|0
+Oats, dry|0.5|B|w|1
+Bread, whole wheat|2|BLD|v|1
+Pancake|3|B|w|2
+Egg, hard boiled|2|BDS|v|1
+Scrambled eggs|2|BD|v|1
+Fried egg|2|BD|v|1
+Omelette|2|BLD|v|1
+Toasted cheese sandwich|1|BLD|v|1
+Tuna sandwich|1|BLD|v|1
+Cheese sandwich|1|BD|v|1
+Israeli salad with oil|1|BLD|r|1
+Turkey breast|4|LDS|v|0
+Sushi roll, 8 pieces|1|LD|vr|0
+Shawarma in pita|1|LD|v|0
+Falafel in pita|1|LD|v|0
+Sabich|1|BL|v|0
+Shnitzel in pita|1|L|v|0
+Instant noodles, cup|1|LD|v|1
+Pizza, one slice|2|LD|v|0
+Shakshuka (2 eggs)|1|BLD|v|2
+Chicken breast, cooked|1|LD|v|2
+Salmon, cooked|1|LD|v|2
+Chicken skewer|2|LD|v|2
+Schnitzel, one piece|1|LD|v|2
+Pasta, cooked|1.5|LD|v|2
+Rice, cooked|1|LD|v|2
+Lentils, cooked|1|LD|v|2
+Couscous with vegetable soup|1|LD|v|2
+Chicken soup, bowl|1|LD|v|2
+Sweet potato, baked|1|LD|w|2`.split('\n').map(line => { const [name, amount, meals, taste, effort] = line.split('|'); return { name, amount: +amount, meals, taste, effort: +effort }; });
 const findFood = name => [...BASE.slice(0, COMMON), ...DISHES].find(f => f.n === name);
 
-// Foods that suit the time of day and fit in what is left; most protein per calorie first.
-function ideas(left, meal) {
-  return IDEAS[meal].map(([name, amount]) => {
-    const f = findFood(name), [unit] = f.u[0], v = scale(f, f.u[0][1] * amount);
-    return { food: f, amount, unit, ...v }; // v.f is fat, so the food needs its own name
-  }).filter(i => i.k <= left).sort((a, b) => b.p / b.k - a.p / a.k);
+// Most calories for a snack / a meal at each hunger level.
+const LIMITS = { S: [150, 250, 400], meal: [300, 550, 850] };
+
+// Foods that fit the answers. If nothing does, drop taste, then effort; never the calorie limit.
+function recommend([meal, hunger, taste, effort, want], left) {
+  const cap = Math.min(left, (LIMITS[meal] || LIMITS.meal)[hunger]);
+  const fits = IDEAS.filter(i => i.meals.includes(meal)).map(i => {
+    const f = findFood(i.name), [unit, grams] = f.u[0];
+    return { ...i, food: f, unit, ...scale(f, grams * i.amount), food: f };
+  }).filter(i => i.k <= cap);
+  const byTaste = i => !taste || i.taste.includes(taste), byEffort = i => i.effort <= effort;
+  let list = fits.filter(i => byTaste(i) && byEffort(i));
+  const exact = list.length > 0;
+  if (!exact) list = fits.filter(byEffort);
+  if (!list.length) list = fits;
+  const order = { p: (a, b) => b.p / b.k - a.p / a.k, l: (a, b) => a.k - b.k, f: (a, b) => b.k - a.k }[want];
+  return { list: list.sort(order), exact };
 }
 
-let page = 0;
+let answers = [], page = 0;
 function drawCoach(left) {
-  const meal = mealNow(), all = ideas(left, meal);
-  $('coachMsg').textContent = all.length ? t('Good for {0}. You have {1} kcal left.', t(meal), left)
-    : t('You are at your limit for today. Water, tea or cucumber are fine.');
-  $('more3').hidden = all.length <= 5;
-  const start = all.length > 5 ? page * 5 % all.length : 0;
-  $('ideas').replaceChildren(...[...all, ...all].slice(start, start + Math.min(5, all.length)).map(i =>
-    row(`${ICONS_FOOD[i.food.n] || '🍽️'} ${t(i.food.n)} · ${i.amount} ${t(i.unit)}`, `${i.k} ${t('kcal')}`,
-      () => openSheet(i.food, { amount: i.amount, unit: i.unit }))));
+  const step = answers.length, out = [];
+  const button = (cls, text, act) => { const b = el('button', text, () => { act(); draw(); }); b.type = 'button'; b.className = cls; return b; };
+  if (step < QUESTIONS.length) {
+    const [question, options] = QUESTIONS[step], grid = el('div');
+    grid.className = 'choices';
+    for (const [value, icon, label] of options) {
+      const b = button(step === 0 && label === mealNow() ? 'now' : '', '', () => { answers.push(value); page = 0; });
+      b.append(el('span', icon), el('b', t(label)));
+      grid.append(b);
+    }
+    out.push(el('div', t('Question {0} of {1}', step + 1, QUESTIONS.length)), el('h2', t(question)), grid);
+    out[0].className = 'sub';
+  } else {
+    const { list, exact } = recommend(answers, left), ul = el('ul');
+    const meal = QUESTIONS[0][1].find(o => o[0] === answers[0])[2];
+    out.push(el('h2', t(list.length ? 'Good for you right now' : 'You are at your limit for today. Water, tea or cucumber are fine.')));
+    out.push(el('div', t('You have {1} kcal left.', meal, left) + (list.length && !exact ? ' ' + t('No exact match, so here are the closest.') : '')));
+    const start = list.length > 4 ? page * 4 % list.length : 0;
+    for (const i of [...list, ...list].slice(start, start + Math.min(4, list.length))) {
+      const li = row(`${ICONS_FOOD[i.food.n] || '🍽️'} ${t(i.food.n)} · ${i.amount} ${t(i.unit)}`, `${i.k} ${t('kcal')} · ${Math.round(i.p)} ${t('g protein')}`, () => {
+        pinning = false;
+        openSheet(i.food, { amount: i.amount, unit: i.unit });
+        $('meal').value = meal;
+      });
+      ul.append(li);
+    }
+    out.push(ul);
+    if (list.length > 4) out.push(button('wide', t('Other ideas'), () => { page++; }));
+  }
+  if (step) {
+    const nav = el('div');
+    nav.className = 'row';
+    nav.append(button('grow', t('Back'), () => { answers.pop(); }), button('grow', t('Start over'), () => { answers = []; }));
+    out.push(nav);
+  }
+  $('quiz').replaceChildren(...out);
 }
 
 function reminders(today, hour) {
@@ -489,7 +586,6 @@ function go(day) { view = day; draw(); tab('today'); }
 
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => tab(b.dataset.tab);
 $('addBig').onclick = () => { openAdd(false); $('find').focus(); };
-$('more3').onclick = () => { page++; draw(); };
 $('close').onclick = () => $('add').close();
 $('scanBtn').onclick = startScan;
 $('add').onclose = stopScan; // never leave the camera on
@@ -618,8 +714,11 @@ if (location.hash === '#selftest') {
     && parse(JSON.stringify({ days: {}, foods: [], quick: [{ n: 'Egg', k: 143 }] })).quick[0].n === 'Egg'
     && Object.keys(ICONS_FOOD).every(n => [...BASE.slice(0, COMMON), ...DISHES].some(f => f.n === n))
     && mealNow(8) === 'Breakfast' && mealNow(2) === 'Snacks'
-    && Object.entries(IDEAS).every(([m, l]) => l.every(([n]) => findFood(n)?.u[0]) && ideas(1e4, m).length === l.length)
-    && ideas(0, 'Lunch').length === 0 && ideas(200, 'Snacks').every(i => i.k <= 200)
+    && IDEAS.every(i => findFood(i.name)?.u[0] && i.amount > 0)
+    && recommend(['B', 1, 'w', 1, 'p'], 2000).list.every(i => i.k <= 550 && i.effort <= 1 && i.meals.includes('B') && i.taste.includes('w'))
+    && recommend(['L', 2, '', 2, 'f'], 2000).list[0].k >= recommend(['L', 2, '', 2, 'l'], 2000).list[0].k
+    && recommend(['S', 2, '', 0, 'l'], 40).list.every(i => i.k <= 40) && recommend(['S', 0, 'v', 0, 'p'], 0).list.length === 0
+    && ['B', 'L', 'D', 'S'].every(m => [0, 1, 2].every(hunger => recommend([m, hunger, '', 2, 'p'], 2000).list.length >= 3))
     && week('2026-03-02')[0] === '2026-02-24';
   document.title = ok ? 'SELFTEST OK' : `SELFTEST FAIL ${egg.n} ${man.goal}`;
 }
