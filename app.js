@@ -643,10 +643,11 @@ $('unit').onchange = () => {
   preview();
 };
 const nudge = by => {
-  const step = $('unit').selectedOptions[0].dataset.name === 'g' ? 10 : .5;
-  $('amount').value = Math.max(step, Math.round((+$('amount').value + by * step) * 10) / 10);
+  const grams = $('unit').selectedOptions[0].dataset.name === 'g';
+  $('amount').value = Math.max(grams ? 1 : .5, Math.round((+$('amount').value + by * (grams ? 5 : .5)) * 10) / 10);
   preview();
 };
+$('amount').onfocus = e => e.target.select(); // tap the number and just type a new one
 $('less').onclick = () => nudge(-1);
 $('more1').onclick = () => nudge(1);
 $('pick').onsubmit = commit;
