@@ -1,5 +1,6 @@
 // Hebrew, keyed by the English text. {0} {1} are filled in by t().
 const HE = {
+'Next':'הבא',
 'Which meal is it?':'איזו ארוחה?','How hungry are you?':'כמה אתם רעבים?','A little':'קצת','Hungry':'רעבים','Very hungry':'רעבים מאוד',
 'What are you craving?':'על מה בא לכם?','Something sweet':'משהו מתוק','Something savory':'משהו מלוח','Something fresh':'משהו טרי','Anything':'לא משנה',
 'How much effort?':'כמה להתאמץ?','No cooking':'בלי לבשל','A few minutes':'כמה דקות',"I'll cook":'אבשל',

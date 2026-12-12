@@ -271,6 +271,8 @@ function openSheet(f, last, index = -1) {
   $('remove').hidden = index < 0;
   preview();
   $('sheet').showModal();
+  wheel($('unit'));
+  wheel($('meal'));
 }
 
 function commit() {
@@ -377,18 +379,20 @@ function recommend([meal, hunger, taste, effort, want], left) {
 }
 
 let answers = [], page = 0;
+const choice = []; // where each question's wheel was left
 function drawCoach(left) {
   const step = answers.length, out = [];
   const button = (cls, text, act) => { const b = el('button', text, () => { act(); draw(); }); b.type = 'button'; b.className = cls; return b; };
   if (step < QUESTIONS.length) {
-    const [question, options] = QUESTIONS[step], grid = el('div');
-    grid.className = 'choices';
-    for (const [value, icon, label] of options) {
-      const b = button(step === 0 && label === mealNow() ? 'now' : '', '', () => { answers.push(value); page = 0; });
-      b.append(el('span', icon), el('b', t(label)));
-      grid.append(b);
-    }
-    out.push(el('div', t('Question {0} of {1}', step + 1, QUESTIONS.length)), el('h2', t(question)), grid);
+    const [question, options] = QUESTIONS[step], pick = el('select', '', null, t(question));
+    pick.append(...options.map(([, icon, label]) => el('option', `${icon}  ${t(label)}`)));
+    pick.selectedIndex = choice[step] ?? (step === 0 ? MEALS.indexOf(mealNow()) : 0);
+    pick.onchange = () => { choice[step] = pick.selectedIndex; };
+    const holder = el('div');
+    holder.append(pick);
+    wheel(pick);
+    out.push(el('div', t('Question {0} of {1}', step + 1, QUESTIONS.length)), el('h2', t(question)), holder,
+      button('go wide', t('Next'), () => { answers.push(options[pick.selectedIndex][0]); page = 0; }));
     out[0].className = 'sub';
   } else {
     const { list, exact } = recommend(answers, left), ul = el('ul');
@@ -401,6 +405,7 @@ function drawCoach(left) {
         pinning = false;
         openSheet(i.food, { amount: i.amount, unit: i.unit });
         $('meal').value = meal;
+        wheel($('meal'));
       });
       ul.append(li);
     }
@@ -410,7 +415,7 @@ function drawCoach(left) {
   if (step) {
     const nav = el('div');
     nav.className = 'row';
-    nav.append(button('grow', t('Back'), () => { answers.pop(); }), button('grow', t('Start over'), () => { answers = []; }));
+    nav.append(button('grow', t('Back'), () => { answers.pop(); }), button('grow', t('Start over'), () => { answers = []; choice.length = 0; }));
     out.push(nav);
   }
   $('quiz').replaceChildren(...out);
@@ -498,7 +503,7 @@ function draw() {
     e.dataset[a[0]] ||= e.getAttribute(a);
     e.setAttribute(a, t(e.dataset[a[0]]));
   }
-  for (const b of document.querySelectorAll('[data-lang]')) b.classList.toggle('go', b.dataset.lang === data.lang);
+  $('lang').value = data.lang;
   drawTiles();
   const list = data.days[view] || [], eaten = total(list, 'k'), today = ymd(new Date()), n = streak();
   drawAlerts();
@@ -550,6 +555,7 @@ function draw() {
   $('history').replaceChildren(...Object.keys(data.days).sort().reverse().map(day =>
     row(nice(day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), `${total(data.days[day], 'k')} ${t('kcal')}`, () => go(day))));
   for (const key of ['goal', 'gp', 'gc', 'gf']) $(key).value = data[key];
+  for (const id of ['unit', 'meal', 'sex', 'act', 'pace', 'lang']) wheel($(id));
 }
 
 // ---- goals (Mifflin-St Jeor) ----
@@ -593,7 +599,7 @@ $('editQuick').onclick = () => { removing = !removing; draw(); };
 $('find').oninput = drawFound;
 $('meal').replaceChildren(...MEALS.map(m => Object.assign(el('option', m), { value: m })));
 for (const o of $('meal').options) o.dataset.t = o.value;
-for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => { data.lang = b.dataset.lang; $('scanMsg').textContent = $('calcMsg').textContent = ''; save(); drawPush(); };
+$('lang').onchange = () => { data.lang = $('lang').value; $('scanMsg').textContent = $('calcMsg').textContent = ''; save(); drawPush(); };
 $('amount').oninput = $('unit').onchange = preview;
 $('pick').onsubmit = commit;
 $('cancel').onclick = () => $('sheet').close();

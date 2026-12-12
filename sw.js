@@ -1,5 +1,5 @@
 // Network first, so updates arrive; cache is for offline.
-const FILES = ['./', 'app.css', 'app.js', 'foods.js', 'he.js', 'he-foods.js', 'zxing.js', 'push.js', 'manifest.json', 'icon-180.png'];
+const FILES = ['./', 'app.css', 'app.js', 'foods.js', 'he.js', 'he-foods.js', 'zxing.js', 'push.js', 'wheel.js', 'manifest.json', 'icon-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open('plate').then(c => c.addAll(FILES))));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;

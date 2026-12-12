@@ -131,3 +131,14 @@ nav button[data-tab=today] svg{width:30px;height:30px}
 .choices button.now{border-color:var(--a)}
 .choices span{font-size:40px;line-height:1.2}
 #quiz .pick{flex-direction:column;gap:0}
+
+.wheel{height:132px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:14px;width:100%;margin:6px 0;position:relative;
+  background:linear-gradient(transparent 44px,#2563eb26 44px 88px,transparent 88px),var(--card);border:1px solid var(--line);box-sizing:border-box;height:134px}
+.wheel::-webkit-scrollbar{display:none}
+.wheel::before,.wheel::after{content:"";display:block;height:44px}
+.wheel button{display:block;width:100%;height:44px;padding:0 6px;border:0;background:none;scroll-snap-align:center;opacity:.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:none}
+.wheel button[aria-selected=true]{opacity:1;font-weight:700;font-size:20px}
+label.row>.wheel{width:58%}
+#calc label:has(#act)>.wheel,#calc label:has(#pace)>.wheel{width:100%}
+#pick .row .wheel{flex:1;min-width:0}
+#pick #amount{flex:0 0 96px;text-align:center;font-size:22px}
