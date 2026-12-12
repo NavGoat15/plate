@@ -590,6 +590,7 @@ function draw() {
     row(nice(day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), `${total(data.days[day], 'k')} ${t('kcal')}`, () => go(day))));
   for (const key of ['goal', 'gp', 'gc', 'gf']) $(key).value = data[key];
   for (const id of ['unit', 'meal', 'sex', 'act', 'pace', 'lang']) wheel($(id));
+  if (typeof drawShop === 'function') drawShop();
 }
 
 // ---- goals (Mifflin-St Jeor) ----
@@ -619,7 +620,7 @@ function tab(name) {
   draw(); // the time of day may have changed
   for (const main of document.querySelectorAll('main')) main.hidden = main.id !== name;
   for (const b of document.querySelectorAll('nav button'))
-    b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+    b.dataset.tab === (name === 'shop' ? 'coach' : name) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   scrollTo(0, 0);
 }
 function go(day) { view = day; draw(); tab('today'); }
