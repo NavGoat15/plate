@@ -207,3 +207,6 @@ dialog::backdrop{touch-action:none}
 .option ul{margin:8px 0}.option li{padding:5px 0;font-size:15px}
 .tag{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:#e8920c26;font-size:14px}
 .tag.mine{background:#e8485f22}
+#shopBody .stepper{margin:6px 0 0}
+#shopBody .stepper input{width:140px;text-align:center;font-size:30px;font-weight:700;padding:4px;border:2px solid #2563eb66;-moz-appearance:textfield;appearance:textfield}
+#shopBody .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}

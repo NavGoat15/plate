@@ -97,7 +97,7 @@ const ASK = [
   { key: 's1', type: 'pics', q: 'Pick your fruit', from: ['banana', 'apple', 'strawberries', 'watermelon'] },
   { key: 's2', type: 'pics', q: 'Pick your snacks', from: ['yogurt', 'almonds', 'chocolate', 'carrots'] },
   { key: 'best', type: 'pics', q: 'Which looks the very best?', from: ['shakshuka', 'schnitzel', 'salmon', 'burger'] },
-  { key: 'budget', type: 'one', q: 'How much for food this week?', from: [150, 200, 250, 300, 350, 400, 500, 600, 800, 1000], label: v => `₪${v}`, start: 8 },
+  { key: 'budget', type: 'one', q: 'How much for food this week?', from: [150, 200, 250, 300, 350, 400, 500, 600, 800, 1000], label: v => `₪${v}`, start: 7 },
   { key: 'people', type: 'one', q: 'How many people?', from: [1, 2], label: v => v === 1 ? t('Just me') : t('Two of us'), start: 1 },
   { key: 'days', type: 'one', q: 'How many days will you eat at home?', from: [3, 4, 5, 6, 7], label: v => `${v} ${t('days')}`, start: 4 },
   { key: 'diet', type: 'one', q: 'What do you eat?', from: ['all', 'fish', 'veg'], label: v => t({ all: 'Everything', fish: 'No meat, fish is fine', veg: 'Vegetarian' }[v]) },
@@ -210,11 +210,12 @@ function drawQuestion() {
   out.push(div('sub', t('Question {0} of {1}', shop.step + 1, ASK.length)), bar, el('h2', t(q.q)));
   if (q.type === 'one') {
     const pick = el('select', '', null, t(q.q));
-    pick.append(...q.from.map(v => el('option', q.label(v))));
-    const at = q.from.indexOf(shop.answers[q.key]);
+    const from = q.key === 'budget' && shop.answers.budget && !q.from.includes(shop.answers.budget) ? [...q.from, shop.answers.budget].sort((a, b) => a - b) : q.from;
+    pick.append(...from.map(v => el('option', q.label(v))));
+    const at = from.indexOf(shop.answers[q.key]);
     pick.selectedIndex = at >= 0 ? at : q.start || 0;
-    shop.answers[q.key] = q.from[pick.selectedIndex];
-    pick.onchange = () => { shop.answers[q.key] = q.from[pick.selectedIndex]; };
+    shop.answers[q.key] = from[pick.selectedIndex];
+    pick.onchange = () => { shop.answers[q.key] = from[pick.selectedIndex]; };
     const holder = div('', pick);
     out.push(holder);
     wheel(pick);
@@ -241,14 +242,27 @@ function drawQuestion() {
   return out;
 }
 
+function budgetBox() {
+  const set = v => { shop.answers.budget = Math.min(10000, Math.max(50, Math.round(v) || 50)); shopSave(); };
+  const input = Object.assign(el('input'), { type: 'number', inputMode: 'numeric', value: shop.answers.budget });
+  input.setAttribute('aria-label', t('Weekly budget in shekels'));
+  input.onfocus = () => input.select();
+  input.onchange = () => set(+input.value);
+  const less = btn('', '−', () => set(shop.answers.budget - 50)), more = btn('', '+', () => set(shop.answers.budget + 50));
+  less.setAttribute('aria-label', t('Less')); more.setAttribute('aria-label', t('More'));
+  return div('card', div('sub', t('Weekly budget (₪)')), div('stepper', less, input, more));
+}
+
 function drawResult() {
   const plan = buildPlan(shop.answers, data.goal), out = [];
   out.push(div('switch', ...[['list', 'Shopping list'], ['menu', 'Menu']].map(([view, label]) =>
     btn(shop.view === view ? 'on' : '', t(label), () => { shop.view = view; shopSave(); }))));
 
+  out.push(budgetBox());
+
   if (shop.view === 'list') {
     const over = plan.total > shop.answers.budget;
-    out.push(div('total' + (over ? ' over' : ''), el('b', `₪${plan.total}`), el('span', t('about, budget ₪{0}', shop.answers.budget))));
+    out.push(div('total' + (over ? ' over' : ''), el('b', `₪${plan.total}`), el('span', t('estimated total'))));
     if (plan.trimmed) out.push(div('sub', t('I swapped some pricier meals for cheaper ones to get closer to your budget.')));
     if (over) out.push(div('sub', t('Still over budget, even with cheaper meals. Try fewer days or a bigger budget.')));
     for (const aisle of ['Fruit and vegetables', 'Meat and fish', 'Dairy and eggs', 'Pantry', 'Drinks']) {
