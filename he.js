@@ -1,5 +1,6 @@
 // Hebrew, keyed by the English text. {0} {1} are filled in by t().
 const HE = {
+'Deleted':'נמחק','Undo':'ביטול מחיקה',
 'Creatine tracker':'מעקב קריאטין',"Tick it off every day. Reminder at 20:00 if you haven't.":'סמנו כל יום. תזכורת ב-20:00 אם עוד לא.',
 'Around 8:00 weight, 13:00 and 20:00 food, 20:00 creatine, 21:00 calorie goal.':'בסביבות 8:00 משקל, 13:00 ו-20:00 אוכל, 20:00 קריאטין, 21:00 יעד קלוריות.',
 "You haven't taken your creatine yet":'עוד לא לקחתם קריאטין','Creatine taken':'קריאטין נלקח','I took my creatine':'לקחתי קריאטין',

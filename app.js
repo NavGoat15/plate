@@ -490,6 +490,18 @@ function drawAlerts() {
   }));
 }
 
+// Delete right away, with a few seconds to take it back.
+let undo, undoTimer;
+function removeItem(day, index) {
+  const [item] = data.days[day].splice(index, 1);
+  if (!data.days[day].length) delete data.days[day];
+  undo = () => (data.days[day] ||= []).splice(index, 0, item);
+  $('undo').hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { $('undo').hidden = true; }, 6000);
+  save();
+}
+
 // ---- drawing ----
 function streak() {
   let day = ymd(new Date()), n = 0;
@@ -588,7 +600,13 @@ function draw() {
     card.className = 'card meal ' + meal;
     card.append(el('h2', `${ICONS[meal]} ${t(meal)}` + (items.length ? ` · ${total(items.map(x => x[0]), 'k')} ${t('kcal')}` : '')), ul);
     for (const [item, i] of items)
-      ul.append(row(`${t(item.n)} · ${item.amount} ${t(item.unit)}`, String(item.k), () => openSheet(item.food, item, i)));
+    {
+      const li = row(`${t(item.n)} · ${item.amount} ${t(item.unit)}`, String(item.k), () => openSheet(item.food, item, i));
+      const x = el('button', '✕', () => removeItem(view, i), `${t('Delete')} ${t(item.n)}`);
+      x.type = 'button'; x.className = 'del';
+      li.append(x);
+      ul.append(li);
+    }
     if (!items.length) ul.append(row(t('↻ Same as the day before'), `${total(old, 'k')} ${t('kcal')}`, () => {
       (data.days[view] ||= []).push(...old.map(i => ({ ...i })));
       save();
@@ -685,12 +703,8 @@ $('less').onclick = () => nudge(-1);
 $('more1').onclick = () => nudge(1);
 $('pick').onsubmit = commit;
 $('cancel').onclick = () => $('sheet').close();
-$('remove').onclick = () => {
-  data.days[view].splice(editing, 1);
-  if (!data.days[view].length) delete data.days[view];
-  $('sheet').close();
-  save();
-};
+$('remove').onclick = () => { $('sheet').close(); removeItem(view, editing); };
+$('undoBtn').onclick = () => { undo(); $('undo').hidden = true; clearTimeout(undoTimer); save(); };
 
 $('own').onsubmit = e => {
   e.preventDefault();

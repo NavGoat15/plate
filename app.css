@@ -215,3 +215,7 @@ dialog::backdrop{touch-action:none}
 #creatine.taken{border-style:solid;border-color:var(--a);background:#10a86026}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:19px}
 .toggle input{width:28px;height:28px;flex:none;accent-color:var(--a)}
+
+li .del{flex:none;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:50%;background:#d9534f22;color:var(--over);font-size:18px}
+#undo{position:fixed;left:16px;right:16px;max-width:420px;margin:auto;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 18px;border-radius:16px;background:#222;color:#fff;box-shadow:0 8px 24px #0005;z-index:8}
+#undo button{border:0;background:#fff;color:#222;font-weight:700}
