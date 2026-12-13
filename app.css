@@ -210,3 +210,8 @@ dialog::backdrop{touch-action:none}
 #shopBody .stepper{margin:6px 0 0}
 #shopBody .stepper input{width:140px;text-align:center;font-size:30px;font-weight:700;padding:4px;border:2px solid #2563eb66;-moz-appearance:textfield;appearance:textfield}
 #shopBody .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+
+#creatine{display:block;width:100%;margin:12px 0;padding:18px;border:2px dashed #8b5cf6;border-radius:18px;background:#8b5cf61a;font-weight:700;font-size:18px}
+#creatine.taken{border-style:solid;border-color:var(--a);background:#10a86026}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:19px}
+.toggle input{width:28px;height:28px;flex:none;accent-color:var(--a)}

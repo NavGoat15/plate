@@ -74,7 +74,7 @@ const scale = (f, grams) => ({
   p: Math.round(f.p * grams) / 100, c: Math.round(f.c * grams) / 100, f: Math.round(f.f * grams) / 100,
 });
 
-const blank = () => ({ goal: 2000, gp: 100, gc: 250, gf: 65, days: {}, water: {}, weights: {}, wGoal: 0, foods: [], quick: [], me: {}, lang: 'en' });
+const blank = () => ({ goal: 2000, gp: 100, gc: 250, gf: 65, days: {}, water: {}, weights: {}, wGoal: 0, foods: [], quick: [], me: {}, lang: 'en', creatine: false, took: {} });
 
 // Saved text or a backup file -> data, or throws. Every number and name is checked.
 function parse(text) {
@@ -92,7 +92,8 @@ function parse(text) {
       ...nutrients(x), meal: MEALS.includes(x?.meal) ? x.meal : 'Snacks',
       amount: num(x?.amount), unit: name(x?.unit), food: { ...nutrients(x?.food), u: units(x?.food?.u), est: x?.food?.est ? 1 : 0 },
     }));
-  for (const key of ['water', 'weights'])
+  d.creatine = s.creatine === true;
+  for (const key of ['water', 'weights', 'took'])
     for (const [day, v] of Object.entries(obj(s[key]) ? s[key] : {})) if (isDay(day) && num(v)) d[key][day] = num(v);
   const saved = list => (Array.isArray(list) ? list : []).map(x => ({ ...nutrients(x), u: units(x?.u), est: x?.est ? 1 : 0 }));
   d.foods = saved(s.foods);
@@ -457,10 +458,28 @@ function drawCoach(left) {
 
 function reminders(today, hour) {
   const out = [], before = data.days[shift(today, -1)];
+  if (data.creatine && !data.took[today] && hour >= 20) out.push(['💊', t("You haven't taken your creatine yet"), () => takeCreatine(today)]);
   if (!data.weights[today]) out.push(['⚖️', t("Add today's weight"), () => { tab('progress'); $('wIn').focus(); }]);
   if (!data.days[today]?.length && hour >= 11) out.push(['🍽️', t('No food logged yet today'), () => $('addBig').click()]);
   if (before && total(before, 'k') > data.goal) out.push(['🎯', t('Yesterday was {0} kcal over your goal. Fresh start today!', total(before, 'k') - data.goal)]);
   return out;
+}
+
+function takeCreatine(day) {
+  if (data.took[day]) delete data.took[day];
+  else data.took[day] = 1;
+  save();
+}
+
+function drawCreatine() {
+  const taken = !!data.took[view];
+  let day = taken ? view : shift(view, -1), n = 0;
+  while (data.took[day]) { n++; day = shift(day, -1); }
+  $('creatine').hidden = !data.creatine;
+  $('creatine').className = taken ? 'taken' : '';
+  $('creatine').setAttribute('aria-pressed', taken);
+  $('creatine').textContent = (taken ? '✅ ' + t('Creatine taken') : '💊 ' + t('I took my creatine')) + (n > 1 ? ' · ' + t('🔥 {0} days in a row', n) : '');
+  $('creatineOn').checked = data.creatine;
 }
 
 function drawAlerts() {
@@ -541,6 +560,7 @@ function draw() {
   drawTiles();
   const list = data.days[view] || [], eaten = total(list, 'k'), today = ymd(new Date()), n = streak();
   drawAlerts();
+  drawCreatine();
   drawCoach(Math.max(0, data.goal - total(data.days[today] || [], 'k')));
   $('cw').value = data.weights[Object.keys(data.weights).sort().at(-1)] || $('cw').value;
   drawDays();
@@ -628,6 +648,8 @@ function go(day) { view = day; draw(); tab('today'); }
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => tab(b.dataset.tab);
 $('addBig').onclick = () => { openAdd(false); $('find').focus(); };
 $('close').onclick = () => $('add').close();
+$('creatine').onclick = () => { takeCreatine(view); if (data.took[view]) celebrate(); };
+$('creatineOn').onchange = e => { data.creatine = e.target.checked; save(); };
 // A tap on the dark area closes a popup. It has to start and end there, so a swipe that slips off doesn't.
 for (const dialog of document.querySelectorAll('dialog')) {
   const outside = e => {
@@ -786,6 +808,7 @@ if (location.hash === '#selftest') {
     && recommend(['S', 2, '', 0, 'l'], 40).list.every(i => i.k <= 40) && recommend(['S', 0, 'v', 0, 'p'], 0).list.length === 0
     && ['B', 'L', 'D', 'S'].every(m => [0, 1, 2].every(hunger => recommend([m, hunger, '', 2, 'p'], 2000).list.length >= 3))
     && DISHES.every(d => WEIGHTS[d.n]) && scale(findFood('Shawarma in pita'), 350).k === 600
+    && parse(JSON.stringify({ days: {}, foods: [], creatine: true, took: { '2026-01-02': 1 } })).took['2026-01-02'] === 1
     && week('2026-03-02')[0] === '2026-02-24';
   document.title = ok ? 'SELFTEST OK' : `SELFTEST FAIL ${egg.n} ${man.goal}`;
 }

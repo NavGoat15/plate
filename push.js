@@ -12,6 +12,7 @@ async function call(action, sub) {
       action, sub, lang: data.lang, tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       weighed: last(Object.keys(data.weights)), ate: last(Object.keys(data.days)),
       over: last(Object.keys(data.days).filter(d => total(data.days[d], 'k') > data.goal)),
+      creatine: data.creatine, took: last(Object.keys(data.took)),
     }),
   });
   const out = await r.json();
