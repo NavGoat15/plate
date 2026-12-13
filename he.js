@@ -1,5 +1,6 @@
 // Hebrew, keyed by the English text. {0} {1} are filled in by t().
 const HE = {
+'kcal per 100 g':'קק״ל ל-100 גרם','Not found. Copy it from the label once (per 100 g) and the next scan will know it.':'לא נמצא. העתיקו פעם אחת מהתווית (ל-100 גרם), ובסריקה הבאה הוא כבר יזוהה.',
 'artichoke':'ארטישוק','bar':'חטיף','beet':'סלק','clove':'שן','cookie':'עוגייה','fruit':'פרי','guava':'גויאבה','leek':'כרישה','lemon':'לימון','loquat':'שסק','muffin':'מאפין','piece':'יחידה','radish':'צנונית','spear':'גבעול','stalk':'גבעול',
 'Kubbeh soup, bowl':'מרק קובה','Cholent, plate':'חמין','Stuffed peppers, 2':'פלפלים ממולאים','Stuffed vine leaves, 5':'עלי גפן ממולאים','Meatballs in tomato sauce':'קציצות ברוטב עגבניות','Moussaka, portion':'מוסקה','Lasagna, portion':'לזניה','Chraime, spicy fish':'חריימה','Gefilte fish, 2 pieces':'גפילטע פיש','Lahmajun':'לחמג׳ון','Burger in a bun':'המבורגר בלחמנייה','Hummus plate with pita':'צלחת חומוס עם פיתה','Shawarma plate':'צלחת שווארמה','Tabbouleh, cup':'טאבולה','Labneh, 2 spoons':'לבנה','Latke':'לביבה','Kugel, slice':'קוגל','Matzah':'מצה','Sufganiya':'סופגנייה','Hamantasch':'אוזן המן','Chocolate babka, slice':'בבקה שוקולד','Knafeh, portion':'כנאפה','Baklava, piece':'בקלאווה','Malabi, cup':'מלבי',
 'Deleted':'נמחק','Undo':'ביטול מחיקה',

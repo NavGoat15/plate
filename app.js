@@ -120,7 +120,7 @@ function parse(text) {
   d.creatine = s.creatine === true;
   for (const key of ['water', 'weights', 'took'])
     for (const [day, v] of Object.entries(obj(s[key]) ? s[key] : {})) if (isDay(day) && num(v)) d[key][day] = num(v);
-  const saved = list => (Array.isArray(list) ? list : []).map(x => ({ ...nutrients(x), u: units(x?.u), est: x?.est ? 1 : 0 }));
+  const saved = list => (Array.isArray(list) ? list : []).map(x => ({ ...nutrients(x), u: units(x?.u), est: x?.est ? 1 : 0, ...(x?.code && { code: name(x.code) }) }));
   d.foods = saved(s.foods);
   d.quick = saved(s.quick);
   for (const key of ['sex', 'age', 'height', 'act', 'pace']) if (s.me?.[key] != null) d.me[key] = name(s.me[key]);
@@ -162,9 +162,16 @@ function row(left, right, onclick) {
 function openAdd(pin) {
   pinning = pin;
   $('find').value = ''; $('scanMsg').textContent = ''; $('more').open = false;
+  forgetCode();
   $('addTitle').textContent = t(pin ? 'Add to Quick add' : 'Add food');
   drawFound();
   $('add').showModal();
+}
+
+// A barcode nobody knows is typed in once from the label (per 100 g) and remembered.
+function forgetCode(code = '') {
+  newCode = code;
+  $('oK').placeholder = t(code ? 'kcal per 100 g' : 'kcal');
 }
 
 function choose(f, last) {
@@ -242,6 +249,18 @@ function drawDays() {
   }));
 }
 
+// ---- Israeli products (Open Food Facts), loaded after start ----
+let IL = {}, ilNames = [], newCode = '';
+const ilFood = code => {
+  if (!Object.hasOwn(IL, code)) return;
+  const [n, k, p, c, f, serving] = IL[code];
+  return { n, k, p, c, f, u: serving ? [['serving', serving]] : [], code };
+};
+// the file is a list, most scanned first
+fetch('israel.json').then(r => r.json()).then(list => {
+  for (const [code, ...v] of list) { IL[code] = v; ilNames.push([code, plain(v[0])]); }
+}).catch(() => {});
+
 // ---- search ----
 // Lower case, without geresh and quote marks, so צ'יפס, צ׳יפס and ציפס all match.
 const plain = s => s.toLowerCase().replace(/['"`\u05f3\u05f4\u2019]/g, '');
@@ -253,7 +272,12 @@ function search(q) {
     b.n.toLowerCase().startsWith(words[0]) - a.n.toLowerCase().startsWith(words[0]) || a.n.length - b.n.length);
   const typed = words.join(' ');
   const rank = f => { const names = [f.n, HE[f.n] || ''].map(plain); return names.includes(typed) ? 0 : names.some(n => n.startsWith(typed)) ? 1 : 2; };
-  return [...first.sort((a, b) => rank(a) - rank(b)), ...rest].slice(0, 20);
+  const brands = [];
+  for (const [code, n] of ilNames) {
+    if (brands.length === 10) break;
+    if (words.every(w => n.includes(w)) && !first.some(f => f.n === IL[code][0])) brands.push(ilFood(code));
+  }
+  return [...first.sort((a, b) => rank(a) - rank(b)), ...brands, ...rest].slice(0, 20);
 }
 
 // Empty search: what you logged most recently.
@@ -735,9 +759,10 @@ $('own').onsubmit = e => {
   e.preventDefault();
   const v = id => Math.max(0, Number($(id).value) || 0);
   const f = { n: $('oName').value.trim(), k: v('oK'), p: v('oP'), c: v('oC'), f: v('oF'), u: [['portion', 100]], est: 1 };
+  if (newCode) Object.assign(f, { u: [], est: 0, code: newCode });
   if (!f.n) return;
   data.foods = [f, ...data.foods.filter(x => x.n !== f.n)];
-  e.target.reset(); $('more').open = false;
+  e.target.reset(); $('more').open = false; forgetCode(); $('scanMsg').textContent = '';
   save();
   choose(f);
 };
@@ -746,22 +771,33 @@ $('scan').onsubmit = async e => {
   e.preventDefault();
   const code = $('code').value.trim();
   if (!/^\d{8,14}$/.test(code)) return;
+  forgetCode();
+  // yours first, then the Israeli list on the phone, then the whole database online
+  const known = data.foods.find(x => x.code === code) || ilFood(code);
+  if (known) { e.target.reset(); $('scanMsg').textContent = ''; return choose(known); }
   $('scanMsg').textContent = t('Looking it up…');
   try {
-    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_quantity`);
-    const p = (await r.json()).product, v = p?.nutriments, k = v?.['energy-kcal_100g'];
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_he,brands,nutriments,serving_quantity`);
+    const p = (await r.json()).product, v = p?.nutriments;
+    const k = v?.['energy-kcal_100g'] ?? (v?.energy_100g != null ? Math.round(v.energy_100g / 4.184) : null); // some labels only give kJ
     if (k == null) throw 0;
     const num = x => Math.max(0, Number(x) || 0), serving = num(p.serving_quantity);
+    const name = data.lang === 'he' ? p.product_name_he || p.product_name : p.product_name || p.product_name_he;
     const f = {
-      n: [p.product_name, p.brands].filter(Boolean).join(', ').slice(0, 100) || 'Product ' + code,
+      n: [name, p.brands].filter(Boolean).join(', ').slice(0, 100) || 'Product ' + code,
       k: num(k), p: num(v.proteins_100g), c: num(v.carbohydrates_100g), f: num(v.fat_100g),
-      u: serving ? [['serving', serving]] : [],
+      u: serving ? [['serving', serving]] : [], code,
     };
     data.foods = [f, ...data.foods.filter(x => x.n !== f.n)];
     e.target.reset(); $('scanMsg').textContent = '';
     save();
     choose(f);
-  } catch { $('scanMsg').textContent = t('Not found, or no internet. Add it as your own food.'); }
+  } catch {
+    forgetCode(code);
+    $('more').open = true;
+    $('scanMsg').textContent = t('Not found. Copy it from the label once (per 100 g) and the next scan will know it.');
+    $('oName').focus();
+  }
 };
 
 const water = by => { data.water[view] = Math.max(0, (data.water[view] || 0) + by); save(); };
