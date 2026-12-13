@@ -20,7 +20,8 @@ const WEIGHTS = { 'Shakshuka (2 eggs)': 300, 'Shawarma in pita': 350, 'Falafel i
   'Matbucha, 2 spoons': 50, 'Eggplant salad, 2 spoons': 50, 'Coleslaw, 2 spoons': 50, 'Tahini sauce, 2 spoons': 40, 'Toasted cheese sandwich': 180, 'Tuna sandwich': 200, 'Cheese sandwich': 150,
   'Rugelach': 30, 'Malawach': 130, 'Ziva': 150, 'Burekitas, 4 small': 60, 'Krembo': 25, 'Milky pudding': 130, 'Iced coffee': 400, 'Cappuccino': 200, 'Energy drink, can': 250,
   'Instant noodles, cup': 300, 'Frozen pizza, half': 220, 'Corn schnitzel': 100,
-  'Kubbeh soup, bowl': 400, 'Cholent, plate': 350, 'Stuffed peppers, 2': 300, 'Stuffed vine leaves, 5': 150, 'Meatballs in tomato sauce': 250, 'Moussaka, portion': 300, 'Lasagna, portion': 300, 'Chraime, spicy fish': 250, 'Gefilte fish, 2 pieces': 150, 'Lahmajun': 130, 'Burger in a bun': 250, 'Hummus plate with pita': 350, 'Shawarma plate': 450, 'Tabbouleh, cup': 160, 'Labneh, 2 spoons': 50, 'Latke': 70, 'Kugel, slice': 120, 'Matzah': 30, 'Sufganiya': 90, 'Hamantasch': 40, 'Chocolate babka, slice': 75, 'Knafeh, portion': 150, 'Baklava, piece': 40, 'Malabi, cup': 180 };
+  'Kubbeh soup, bowl': 400, 'Cholent, plate': 350, 'Stuffed peppers, 2': 300, 'Stuffed vine leaves, 5': 150, 'Meatballs in tomato sauce': 250, 'Moussaka, portion': 300, 'Lasagna, portion': 300, 'Chraime, spicy fish': 250, 'Gefilte fish, 2 pieces': 150, 'Lahmajun': 130, 'Burger in a bun': 250, 'Hummus plate with pita': 350, 'Shawarma plate': 450, 'Tabbouleh, cup': 160, 'Labneh, 2 spoons': 50, 'Latke': 70, 'Kugel, slice': 120, 'Matzah': 30, 'Sufganiya': 90, 'Hamantasch': 40, 'Chocolate babka, slice': 75, 'Knafeh, portion': 150, 'Baklava, piece': 40, 'Malabi, cup': 180,
+  'Bread roll': 80, 'Whole wheat roll': 80, 'Sweet roll': 70, 'Challah roll': 80, 'Hamburger bun': 65, 'Baguette, half': 125, 'Ciabatta roll': 100, 'Laffa': 150, 'Frena': 120, 'Focaccia, piece': 100, 'Lachuch': 80, 'Kubaneh, slice': 80, 'Jerusalem bagel': 150, 'Light bread, slice': 25, 'Multigrain bread, slice': 35 };
 const DISHES = `Shakshuka (2 eggs)|300|15|12|21
 Shawarma in pita|600|35|55|27
 Falafel in pita|550|17|65|25
@@ -84,7 +85,22 @@ Hamantasch|150|2|22|6
 Chocolate babka, slice|280|5|34|14
 Knafeh, portion|450|11|50|23
 Baklava, piece|180|3|20|10
-Malabi, cup|220|4|36|7`.split('\n').map(line => {
+Malabi, cup|220|4|36|7
+Bread roll|230|7|43|3
+Whole wheat roll|200|9|36|3
+Sweet roll|220|6|38|5
+Challah roll|250|7|42|6
+Hamburger bun|180|6|32|3
+Baguette, half|340|11|68|2
+Ciabatta roll|270|9|52|3
+Laffa|410|13|80|4
+Frena|330|10|64|4
+Focaccia, piece|290|8|45|9
+Lachuch|180|5|36|1
+Kubaneh, slice|260|6|38|9
+Jerusalem bagel|450|14|80|8
+Light bread, slice|45|3|8|0.5
+Multigrain bread, slice|90|4|15|2`.split('\n').map(line => {
   const [n, ...v] = line.split('|'), [k, p, c, f] = v.map(Number);
   const g = WEIGHTS[n], per = v => Math.round(v / g * 10000) / 100; // stored per 100 g like the rest
   return { n, k: per(k), p: per(p), c: per(c), f: per(f), u: [['portion', g]], est: 1 };
