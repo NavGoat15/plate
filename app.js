@@ -508,7 +508,7 @@ function drawCoach(left) {
 function reminders(today, hour) {
   const out = [], before = data.days[shift(today, -1)];
   if (data.creatine && !data.took[today] && hour >= 20) out.push(['💊', t("You haven't taken your creatine yet"), () => takeCreatine(today)]);
-  if (!data.weights[today]) out.push(['⚖️', t("Add today's weight"), () => { tab('progress'); $('wIn').focus(); }]);
+  if (new Date(today + 'T12:00').getDay() === 0 && !data.weights[today]) out.push(['⚖️', t("Add today's weight"), () => { tab('progress'); $('wIn').focus(); }]);
   if (!data.days[today]?.length && hour >= 11) out.push(['🍽️', t('No food logged yet today'), () => $('addBig').click()]);
   if (before && total(before, 'k') > data.goal) out.push(['🎯', t('Yesterday was {0} kcal over your goal. Fresh start today!', total(before, 'k') - data.goal)]);
   return out;
@@ -884,6 +884,7 @@ if (location.hash === '#selftest') {
     && ['B', 'L', 'D', 'S'].every(m => [0, 1, 2].every(hunger => recommend([m, hunger, '', 2, 'p'], 2000).list.length >= 3))
     && DISHES.every(d => WEIGHTS[d.n]) && scale(findFood('Shawarma in pita'), 350).k === 600
     && parse(JSON.stringify({ days: {}, foods: [], creatine: true, took: { '2026-01-02': 1 } })).took['2026-01-02'] === 1
+    && reminders('2026-12-13', 9).some(r => r[0] === '⚖️') === !data.weights['2026-12-13'] && !reminders('2026-12-14', 9).some(r => r[0] === '⚖️')
     && week('2026-03-02')[0] === '2026-02-24';
   document.title = ok ? 'SELFTEST OK' : `SELFTEST FAIL ${egg.n} ${man.goal}`;
 }

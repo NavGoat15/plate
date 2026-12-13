@@ -5,7 +5,7 @@ const HE = {
 'Kubbeh soup, bowl':'מרק קובה','Cholent, plate':'חמין','Stuffed peppers, 2':'פלפלים ממולאים','Stuffed vine leaves, 5':'עלי גפן ממולאים','Meatballs in tomato sauce':'קציצות ברוטב עגבניות','Moussaka, portion':'מוסקה','Lasagna, portion':'לזניה','Chraime, spicy fish':'חריימה','Gefilte fish, 2 pieces':'גפילטע פיש','Lahmajun':'לחמג׳ון','Burger in a bun':'המבורגר בלחמנייה','Hummus plate with pita':'צלחת חומוס עם פיתה','Shawarma plate':'צלחת שווארמה','Tabbouleh, cup':'טאבולה','Labneh, 2 spoons':'לבנה','Latke':'לביבה','Kugel, slice':'קוגל','Matzah':'מצה','Sufganiya':'סופגנייה','Hamantasch':'אוזן המן','Chocolate babka, slice':'בבקה שוקולד','Knafeh, portion':'כנאפה','Baklava, piece':'בקלאווה','Malabi, cup':'מלבי',
 'Deleted':'נמחק','Undo':'ביטול מחיקה',
 'Creatine tracker':'מעקב קריאטין',"Tick it off every day. Reminder at 20:00 if you haven't.":'סמנו כל יום. תזכורת ב-20:00 אם עוד לא.',
-'Around 8:00 weight, 13:00 and 20:00 food, 20:00 creatine, 21:00 calorie goal.':'בסביבות 8:00 משקל, 13:00 ו-20:00 אוכל, 20:00 קריאטין, 21:00 יעד קלוריות.',
+'Sundays around 8:00 weight. Daily: 13:00 and 20:00 food, 20:00 creatine, 21:00 calorie goal.':'בימי ראשון בסביבות 8:00 משקל. כל יום: 13:00 ו-20:00 אוכל, 20:00 קריאטין, 21:00 יעד קלוריות.',
 "You haven't taken your creatine yet":'עוד לא לקחתם קריאטין','Creatine taken':'קריאטין נלקח','I took my creatine':'לקחתי קריאטין',
 'Weekly budget (₪)':'תקציב שבועי (₪)','Weekly budget in shekels':'תקציב שבועי בשקלים','estimated total':'סה״כ משוער',
 'Still over budget, even with cheaper meals. Try fewer days or a bigger budget.':'עדיין מעל התקציב, גם עם ארוחות זולות יותר. נסו פחות ימים או תקציב גדול יותר.',
