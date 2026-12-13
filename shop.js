@@ -247,7 +247,7 @@ function budgetBox() {
   const input = Object.assign(el('input'), { type: 'number', inputMode: 'numeric', value: shop.answers.budget });
   input.setAttribute('aria-label', t('Weekly budget in shekels'));
   input.onfocus = () => input.select();
-  input.onchange = () => set(+input.value);
+  input.onchange = () => set(+input.value || shop.answers.budget); // left empty: keep the old one
   const less = btn('', '−', () => set(shop.answers.budget - 50)), more = btn('', '+', () => set(shop.answers.budget + 50));
   less.setAttribute('aria-label', t('Less')); more.setAttribute('aria-label', t('More'));
   return div('card', div('sub', t('Weekly budget (₪)')), div('stepper', less, input, more));

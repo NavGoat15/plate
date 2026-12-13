@@ -7,7 +7,7 @@ const subscription = async () => canPush() ? (await navigator.serviceWorker.read
 async function call(action, sub) {
   const last = days => days.sort().at(-1) || null;
   const r = await fetch(PUSH_URL, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action, sub, lang: data.lang, tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       weighed: last(Object.keys(data.weights)), ate: last(Object.keys(data.days)),
@@ -20,12 +20,12 @@ async function call(action, sub) {
 }
 
 let syncTimer;
-function syncPush() {
+function syncPush(delay = 1500) {
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
     try { const sub = await subscription(); if (sub) await call('sync', sub); }
     catch { /* offline: the next change or app open sends it */ }
-  }, 1500);
+  }, delay);
 }
 
 async function drawPush(message) {
@@ -57,6 +57,7 @@ $('pushOff').onclick = async () => {
     drawPush();
   } catch { drawPush('Could not turn off. Check your internet and try again.'); }
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPush(); });
+// leaving the app sends at once, so a tick made just before closing isn't lost
+document.addEventListener('visibilitychange', () => syncPush(document.hidden ? 0 : 1500));
 drawPush();
 syncPush();
