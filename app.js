@@ -699,8 +699,10 @@ function draw() {
 // ---- goals (Mifflin-St Jeor) ----
 function plan({ sex, age, height, weight, act, pace }) {
   const rest = 10 * weight + 6.25 * height - 5 * age + (sex === 'm' ? 5 : -161);
-  const goal = Math.round(Math.max(sex === 'm' ? 1500 : 1200, rest * act + Number(pace)) / 10) * 10;
-  const gp = Math.round(Math.min(weight * 1.6, goal * .35 / 4)), gf = Math.round(goal * .28 / 9);
+  const recomp = pace === 'recomp';
+  // Recomposition: eat about maintenance (tiny deficit) with high protein and enough carbs to train hard.
+  const goal = Math.round(Math.max(sex === 'm' ? 1500 : 1200, rest * act + (recomp ? -100 : Number(pace))) / 10) * 10;
+  const gp = Math.round(Math.min(weight * (recomp ? 2.2 : 1.6), goal * (recomp ? .4 : .35) / 4)), gf = Math.round(goal * (recomp ? .25 : .28) / 9);
   return { goal, gp, gf, gc: Math.round((goal - gp * 4 - gf * 9) / 4) };
 }
 
@@ -886,6 +888,7 @@ if (location.hash === '#selftest') {
   try { parse('[]'); } catch { rejected = true; }
   const ok = egg.n === 'Egg' && scale(egg, 100).k === egg.k && egg.u[0][1] === 50
     && search('chicken breast')[0].n.startsWith('Chicken breast')
+    && plan({ sex: 'm', age: 25, height: 180, weight: 80, act: 1.375, pace: 'recomp' }).gp === 176 && plan({ sex: 'm', age: 25, height: 180, weight: 80, act: 1.375, pace: 'recomp' }).goal > man.goal
     && man.goal === 1980 && man.gp * 4 + man.gc * 4 + man.gf * 9 - man.goal < 5
     && back.days['2026-01-02'][0].k === 5 && back.days['2026-01-02'][0].meal === 'Snacks' && !back.days.bad && rejected
     && search('ביצה')[0].n === 'Egg' && search('מקושקשת')[0].n === 'Scrambled eggs' && search("צ'יפס").some(f => f.n === 'French fries')

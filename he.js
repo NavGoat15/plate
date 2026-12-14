@@ -111,7 +111,7 @@ const HE = {
 'Last 7 days':'7 הימים האחרונים','Average {0} kcal on logged days':'ממוצע {0} קק״ל בימים שנרשמו','History':'היסטוריה',
 'Calculate my goals':'חישוב היעדים שלי','Sex':'מין','Male':'זכר','Female':'נקבה','Age':'גיל','Height (cm)':'גובה (ס״מ)','Weight (kg)':'משקל (ק״ג)','Activity':'פעילות',
 'Mostly sitting':'בעיקר ישיבה','Light: 1–3 workouts a week':'קלה: 1–3 אימונים בשבוע','Medium: 3–5 a week':'בינונית: 3–5 בשבוע','High: 6–7 a week':'גבוהה: 6–7 בשבוע',
-'I want to':'המטרה','Lose about 0.5 kg a week':'ירידה של כחצי ק״ג בשבוע','Lose about 0.25 kg a week':'ירידה של כרבע ק״ג בשבוע','Stay the same':'שמירה על המשקל','Gain slowly':'עלייה הדרגתית',
+'I want to':'המטרה','Lose about 0.5 kg a week':'ירידה של כחצי ק״ג בשבוע','Lose about 0.25 kg a week':'ירידה של כרבע ק״ג בשבוע','Stay the same':'שמירה על המשקל','Gain slowly':'עלייה הדרגתית','Recomposition (lose fat, build muscle)':'רקומפוזיציה (ירידה בשומן ובניית שריר)',
 'Set my goals':'קביעת היעדים','Done: {0} kcal a day. A guide, not medical advice.':'בוצע: {0} קק״ל ביום. הנחיה בלבד, לא ייעוץ רפואי.',
 'Calories':'קלוריות','Protein g':'חלבון (גרם)','Carbs g':'פחמימות (גרם)','Fat g':'שומן (גרם)','Language':'שפה','Backup':'גיבוי',
 'Your history lives only on this phone. Save a backup now and then.':'ההיסטוריה נשמרת רק בטלפון הזה. שמרו גיבוי מדי פעם.','Save backup':'שמירת גיבוי','Restore':'שחזור',
